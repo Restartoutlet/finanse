@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanse & Przepływy – Centrum Kontroli</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #f8fafc; }
+    .glass-card { background: linear-gradient(145deg, #131c31 0%, #0f172a 100%); border: 1px solid #1e293b; }
+    .account-card { transition: all 0.2s ease; cursor: pointer; }
+    .account-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+    .account-card.active { border: 2px solid #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.15); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Górny pasek -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xl">
+          zł
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold text-white leading-tight">Finanse & Przepływy</h1>
+            <span id="dbStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Łączenie z chmurą...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Kontrola 4 portfeli, terminów rat i rezerw celowych</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="text-right mr-2 hidden sm:block">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Łącznie na wszystkich kontach</div>
+          <div id="totalAllAccounts" class="text-lg font-extrabold text-white">0,00 zł</div>
+        </div>
+        <button onclick="openModal('wplyw')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition cursor-pointer">
+          <span>+ WPŁYW</span>
+        </button>
+        <button onclick="openModal('wydatek')" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-lg shadow-rose-950/50 transition cursor-pointer">
+          <span>− WYDATEK</span>
+        </button>
+        <button onclick="openModal('transfer')" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-lg shadow-sky-950/50 transition cursor-pointer">
+          <span>⇄ TRANSFER</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 1. KARTY 4 KONT -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Twoje Portfele (kliknij, aby filtrować historię)</h2>
+        <button id="clearAccountFilterBtn" onclick="setAccountFilter('ALL')" class="hidden text-xs text-sky-400 hover:text-sky-300 font-medium cursor-pointer">
+          Pokaż wszystkie konta ✕
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="accountsGrid"></div>
+    </section>
+
+    <!-- 2. PILNE TERMINY I STAŁE OPŁATY + WIRTUALNE SŁOIKI -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Pilne Terminy (7 kolumn) -->
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>📅 Pilne Terminy i Stałe Raty</span>
+                <span id="unpaidBillsCount" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">0 do opłacenia</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Kliknij „Opłać teraz”, aby zaksięgować wydatek z konta i odhaczyć termin</p>
+            </div>
+            <button onclick="openBillModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer">
+              + Dodaj termin
+            </button>
+          </div>
+
+          <div id="billsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
+          <span>Suma wszystkich stałych opłat w miesiącu: <strong id="totalMonthlyBills" class="text-slate-200">0,00 zł</strong></span>
+          <span>Pozostało w tym miesiącu: <strong id="remainingMonthlyBills" class="text-amber-400">0,00 zł</strong></span>
+        </div>
+      </div>
+
+      <!-- Wirtualne Słoiki (5 kolumn) -->
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <h3 class="text-base font-bold text-white">🏺 Słoiki Celowe (Rezerwy)</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Automatycznie odkładane przy zaznaczeniu opcji we wpływach</p>
+        </div>
+
+        <div class="space-y-3.5">
+          <div class="bg-slate-900/90 border border-amber-500/25 rounded-xl p-4">
+            <div class="flex justify-between items-start mb-1">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Rezerwa Podatki / ZUS (12%)</span>
+                <p class="text-[11px] text-slate-400">Odłożone na zobowiązania skarbowe</p>
+              </div>
+              <span id="jarTaxAmount" class="text-lg font-extrabold text-amber-300">0,00 zł</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mt-2">
+              <div id="jarTaxBar" class="bg-amber-400 h-full rounded-full transition-all" style="width: 35%"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 border border-indigo-500/25 rounded-xl p-4">
+            <div class="flex justify-between items-start mb-1">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Budżet na Towar (30%)</span>
+                <p class="text-[11px] text-slate-400">Pula na zatowarowanie (pomniejszana przy zakupie towaru)</p>
+              </div>
+              <span id="jarStockAmount" class="text-lg font-extrabold text-indigo-300">0,00 zł</span>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mt-2">
+              <div id="jarStockBar" class="bg-indigo-400 h-full rounded-full transition-all" style="width: 50%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 flex items-center justify-between">
+          <span>Wskazówka: Kliknij edycję przy dowolnym wpisie poniżej, aby zmienić kwotę lub datę.</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. FILTRY DAT, STATYSTYKI OKRESU I HISTORIA OPERACJI -->
+    <section class="glass-card rounded-2xl p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <h3 class="text-base font-bold text-white">📊 Historia i Statystyki Okresu</h3>
+          <p class="text-xs text-slate-400">Wybierz zakres dat lub konto, aby policzyć dokładne wpływy i wydatki</p>
+        </div>
+
+        <!-- Pasek wyboru dat -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setDatePreset('month')" id="preset-month" class="date-preset-btn bg-sky-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Ten miesiąc</button>
+          <button onclick="setDatePreset('7days')" id="preset-7days" class="date-preset-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Ostatnie 7 dni</button>
+          <button onclick="setDatePreset('today')" id="preset-today" class="date-preset-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Dziś</button>
+          <button onclick="setDatePreset('all')" id="preset-all" class="date-preset-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Wszystko</button>
+
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1">
+            <span class="text-[11px] text-slate-400">Od:</span>
+            <input type="date" id="dateFrom" onchange="onCustomDateChange()" class="bg-transparent text-xs text-white focus:outline-none">
+            <span class="text-[11px] text-slate-400 ml-1">Do:</span>
+            <input type="date" id="dateTo" onchange="onCustomDateChange()" class="bg-transparent text-xs text-white focus:outline-none">
+          </div>
+        </div>
+      </div>
+
+      <!-- Pasek statystyk wybranego okresu -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-emerald-950/30 border border-emerald-500/25 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Wpływy w okresie</div>
+            <div id="periodIncome" class="text-xl font-extrabold text-emerald-300 mt-0.5">0,00 zł</div>
+          </div>
+          <span class="text-2xl">📈</span>
+        </div>
+
+        <div class="bg-rose-950/30 border border-rose-500/25 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-rose-400 font-semibold">Wydatki w okresie</div>
+            <div id="periodExpense" class="text-xl font-extrabold text-rose-300 mt-0.5">0,00 zł</div>
+          </div>
+          <span class="text-2xl">📉</span>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bilans okresu (Czysty ruch)</div>
+            <div id="periodBalance" class="text-xl font-extrabold text-white mt-0.5">0,00 zł</div>
+          </div>
+          <span class="text-2xl">⚖️</span>
+        </div>
+      </div>
+
+      <!-- Filtry kategorii i wyszukiwarka -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filterType" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-500">
+            <option value="ALL">Wszystkie typy operacji</option>
+            <option value="wplyw">Tylko Wpływy (+)</option>
+            <option value="wydatek">Tylko Wydatki (−)</option>
+            <option value="transfer">Tylko Transfery (⇄)</option>
+          </select>
+
+          <select id="filterCategory" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-500">
+            <option value="ALL">Wszystkie kategorie</option>
+            <option value="Sprzedaż Outlet">Sprzedaż Outlet</option>
+            <option value="Usługi / Zlecenia">Usługi / Zlecenia</option>
+            <option value="Towar do dalszej sprzedaży">Towar do dalszej sprzedaży</option>
+            <option value="Raty / Kredyty">Raty / Kredyty</option>
+            <option value="Podatki / ZUS">Podatki / ZUS</option>
+            <option value="Paliwo / Auto">Paliwo / Auto</option>
+            <option value="Życie / Dom / Rachunki">Życie / Dom / Rachunki</option>
+            <option value="Transfer między kontami">Transfer między kontami</option>
+          </select>
+        </div>
+
+        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Szukaj w opisie (np. rata, Vinted, paleta)..." class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 w-full sm:w-64 focus:outline-none focus:border-sky-500">
+      </div>
+
+      <!-- Tabela operacji -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-3 px-3">Data</th>
+              <th class="py-3 px-3">Typ</th>
+              <th class="py-3 px-3">Konto</th>
+              <th class="py-3 px-3">Kategoria</th>
+              <th class="py-3 px-3">Opis</th>
+              <th class="py-3 px-3 text-right">Kwota</th>
+              <th class="py-3 px-3 text-right">Akcje</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DODAWANIA / EDYCJI TRANSAKCJI -->
+  <div id="txModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="txModalTitle" class="text-lg font-bold text-white">Nowa operacja</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
+      </div>
+
+      <form id="txForm" onsubmit="saveTransaction(event)" class="space-y-3.5">
+        <input type="hidden" id="txId">
+        <input type="hidden" id="txType">
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Kwota (zł)</label>
+            <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-base focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Data operacji</label>
+            <input type="date" id="txDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div id="singleAccountWrapper">
+          <label id="txAccountLabel" class="block text-xs font-semibold text-slate-400 mb-1">Konto</label>
+          <select id="txAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
+            <option value="Firmowe">🏢 Firmowe</option>
+            <option value="PKO Prywatne">🏦 PKO Prywatne</option>
+            <option value="ZEN">💳 ZEN</option>
+            <option value="Gotówka">💵 Gotówka</option>
+          </select>
+        </div>
+
+        <div id="transferAccountWrapper" class="hidden grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Skąd (wypływa)</label>
+            <select id="txFromAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm">
+              <option value="ZEN">💳 ZEN</option>
+              <option value="Firmowe">🏢 Firmowe</option>
+              <option value="PKO Prywatne">🏦 PKO Prywatne</option>
+              <option value="Gotówka">💵 Gotówka</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Dokąd (wpływa)</label>
+            <select id="txToAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm">
+              <option value="PKO Prywatne">🏦 PKO Prywatne</option>
+              <option value="Firmowe">🏢 Firmowe</option>
+              <option value="ZEN">💳 ZEN</option>
+              <option value="Gotówka">💵 Gotówka</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="categoryWrapper">
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Kategoria</label>
+          <select id="txCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
+            <option value="Sprzedaż Outlet">Sprzedaż Outlet</option>
+            <option value="Usługi / Zlecenia">Usługi / Zlecenia</option>
+            <option value="Towar do dalszej sprzedaży">Towar do dalszej sprzedaży</option>
+            <option value="Raty / Kredyty">Raty / Kredyty</option>
+            <option value="Podatki / ZUS">Podatki / ZUS</option>
+            <option value="Paliwo / Auto">Paliwo / Auto</option>
+            <option value="Życie / Dom / Rachunki">Życie / Dom / Rachunki</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Opis (krótka notatka)</label>
+          <input type="text" id="txDesc" required placeholder="np. Wypłata Vinted, Rata PKO, Paliwo..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div id="jarOptionsWrapper" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="txAutoTax" checked class="rounded text-amber-500 focus:ring-0">
+            <span>Odłóż wirtualnie <strong>12% na Podatki / ZUS</strong></span>
+          </label>
+          <label class="flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="txAutoStock" checked class="rounded text-indigo-500 focus:ring-0">
+            <span>Odłóż wirtualnie <strong>30% na Towar</strong></span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Anuluj</button>
+          <button type="submit" id="txSubmitBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer">Zapisz operację</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DODAWANIA / EDYCJI TERMINU PŁATNOŚCI -->
+  <div id="billModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="billModalTitle" class="text-lg font-bold text-white">Stały Termin / Rata</h3>
+        <button onclick="closeBillModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
+      </div>
+
+      <form id="billForm" onsubmit="saveBill(event)" class="space-y-3.5">
+        <input type="hidden" id="billId">
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Nazwa opłaty / raty</label>
+          <input type="text" id="billName" required placeholder="np. Rata kredytu PKO, Rata auto, ZUS" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Dzień miesiąca (1–31)</label>
+            <input type="number" min="1" max="31" id="billDay" required placeholder="12" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Kwota (zł)</label>
+            <input type="number" step="0.01" min="0.01" id="billAmount" required placeholder="1700.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Z którego konta schodzi</label>
+          <select id="billAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
+            <option value="PKO Prywatne">🏦 PKO Prywatne</option>
+            <option value="Firmowe">🏢 Firmowe</option>
+            <option value="ZEN">💳 ZEN</option>
+            <option value="Gotówka">💵 Gotówka</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeBillModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Anuluj</button>
+          <button type="submit" id="billSubmitBtn" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold cursor-pointer">Zapisz termin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // POŁĄCZENIE Z TWOJĄ BAZĄ SUPABASE
+    // ==========================================
+    const SUPABASE_URL = 'https://skwduylwrbmyptmoslme.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_-Ulrf4pYcwZCJv-1V55qxw_24bnPRG-';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const ACCOUNTS = [
+      { id: 'Firmowe', name: 'Firmowe', icon: '🏢', subtitle: 'Faktury, PayU, ZUS' },
+      { id: 'PKO Prywatne', name: 'PKO Prywatne', icon: '🏦', subtitle: 'Raty 12-go i 15-go, dom' },
+      { id: 'ZEN', name: 'ZEN', icon: '💳', subtitle: 'Vinted, OLX, zakupy towaru' },
+      { id: 'Gotówka', name: 'Gotówka', icon: '💵', subtitle: 'Zlecenia lokalne, papier' }
+    ];
+
+    let transactions = [];
+    let bills = [];
+    let selectedAccount = 'ALL';
+
+    const todayStr = () => new Date().toISOString().split('T')[0];
+    const currentMonthKey = () => new Date().toISOString().slice(0, 7);
+
+    function formatPLN(val) {
+      return Number(val || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+    }
+
+    function setStatus(ok, text) {
+      const badge = document.getElementById('dbStatusBadge');
+      if (ok) {
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        badge.textContent = text || '● Połączono z chmurą';
+      } else {
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        badge.textContent = text || '● Błąd połączenia';
+      }
+    }
+
+    // Pobieranie wszystkich danych z Supabase
+    async function loadFromSupabase() {
+      setStatus(true, '⏳ Synchronizacja...');
+      const [txRes, billsRes] = await Promise.all([
+        sb.from('finanse_transakcje').select('*').order('data', { ascending: false }).order('id', { ascending: false }),
+        sb.from('finanse_terminy').select('*').order('dzien_miesiaca', { ascending: true })
+      ]);
+
+      if (txRes.error || billsRes.error) {
+        console.error(txRes.error || billsRes.error);
+        setStatus(false, '● Błąd odczytu bazy');
+        alert('Nie udało się pobrać danych z Supabase. Sprawdź, czy tabele finanse_transakcje i finanse_terminy zostały utworzone.');
+        return;
+      }
+
+      transactions = txRes.data || [];
+      bills = billsRes.data || [];
+      setStatus(true, '● Online (Supabase)');
+      renderAll();
+    }
+
+    function calculateAccountBalances() {
+      const balances = { 'Firmowe': 0, 'PKO Prywatne': 0, 'ZEN': 0, 'Gotówka': 0 };
+      transactions.forEach(t => {
+        const amt = Number(t.kwota);
+        if (t.typ === 'wplyw') {
+          balances[t.konto] = (balances[t.konto] || 0) + amt;
+        } else if (t.typ === 'wydatek') {
+          balances[t.konto] = (balances[t.konto] || 0) - amt;
+        } else if (t.typ === 'transfer') {
+          balances[t.konto] = (balances[t.konto] || 0) - amt;
+          balances[t.konto_docelowe] = (balances[t.konto_docelowe] || 0) + amt;
+        }
+      });
+      return balances;
+    }
+
+    function calculateJars() {
+      let tax = 0;
+      let stock = 0;
+      transactions.forEach(t => {
+        const amt = Number(t.kwota);
+        if (t.typ === 'wplyw') {
+          if (t.odloz_podatek) tax += amt * 0.12;
+          if (t.odloz_towar) stock += amt * 0.30;
+        } else if (t.typ === 'wydatek') {
+          if (t.kategoria === 'Podatki / ZUS') tax -= amt;
+          if (t.kategoria === 'Towar do dalszej sprzedaży') stock -= amt;
+        }
+      });
+      return { tax: Math.max(0, tax), stock: Math.max(0, stock) };
+    }
+
+    function renderAccounts() {
+      const balances = calculateAccountBalances();
+      const monthKey = currentMonthKey();
+      const grid = document.getElementById('accountsGrid');
+      grid.innerHTML = '';
+
+      let totalAll = 0;
+
+      ACCOUNTS.forEach(acc => {
+        const bal = balances[acc.id] || 0;
+        totalAll += bal;
+
+        const reserved = bills
+          .filter(b => b.konto === acc.id && b.oplacone_miesiac !== monthKey)
+          .reduce((sum, b) => sum + Number(b.kwota), 0);
+
+        const freeCash = bal - reserved;
+        const isActive = selectedAccount === acc.id;
+
+        const card = document.createElement('div');
+        card.onclick = () => setAccountFilter(isActive ? 'ALL' : acc.id);
+        card.className = `glass-card account-card rounded-2xl p-4 ${isActive ? 'active' : ''}`;
+
+        let reserveHtml = '';
+        if (reserved > 0) {
+          const isShort = freeCash < 0;
+          reserveHtml = `
+            <div class="mt-3 pt-2.5 border-t border-slate-800/90 text-xs space-y-1">
+              <div class="flex justify-between text-slate-400">
+                <span>Rezerwa na raty/opłaty:</span>
+                <span class="font-semibold text-amber-300">${formatPLN(reserved)}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">${isShort ? 'Brakuje do rat:' : 'Wolne do dyspozycji:'}</span>
+                <span class="font-bold ${isShort ? 'text-rose-400' : 'text-emerald-400'}">${formatPLN(Math.abs(freeCash))}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          reserveHtml = `
+            <div class="mt-3 pt-2.5 border-t border-slate-800/90 text-xs flex justify-between text-slate-400">
+              <span>Pilne blokady:</span>
+              <span class="text-emerald-400 font-medium">Brak (100% wolne)</span>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
+              <span>${acc.icon}</span> ${acc.name}
+            </span>
+            ${isActive ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full font-bold">FILTR</span>' : ''}
+          </div>
+          <div class="text-2xl font-extrabold ${bal < 0 ? 'text-rose-400' : 'text-white'} tracking-tight">${formatPLN(bal)}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${acc.subtitle}</div>
+          ${reserveHtml}
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('totalAllAccounts').textContent = formatPLN(totalAll);
+      document.getElementById('clearAccountFilterBtn').classList.toggle('hidden', selectedAccount === 'ALL');
+    }
+
+    function renderBills() {
+      const list = document.getElementById('billsList');
+      list.innerHTML = '';
+
+      const today = new Date();
+      const currentDay = today.getDate();
+      const monthKey = currentMonthKey();
+
+      const sorted = [...bills].sort((a, b) => Number(a.dzien_miesiaca) - Number(b.dzien_miesiaca));
+
+      let totalMonth = 0;
+      let remainingMonth = 0;
+      let unpaidCount = 0;
+
+      if (sorted.length === 0) {
+        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">Brak dodanych stałych terminów. Kliknij „+ Dodaj termin”, aby wpisać ratę lub rachunek.</div>`;
+      }
+
+      sorted.forEach(bill => {
+        const kwota = Number(bill.kwota);
+        const dzien = Number(bill.dzien_miesiaca);
+        totalMonth += kwota;
+        const isPaid = bill.oplacone_miesiac === monthKey;
+        if (!isPaid) {
+          remainingMonth += kwota;
+          unpaidCount++;
+        }
+
+        const diffDays = dzien - currentDay;
+        let badgeHtml = '';
+
+        if (isPaid) {
+          badgeHtml = `<span class="text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">✓ Opłacone w tym m-cu</span>`;
+        } else if (diffDays < 0) {
+          badgeHtml = `<span class="text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold">⚠️ Po terminie (${Math.abs(diffDays)} dni)</span>`;
+        } else if (diffDays === 0) {
+          badgeHtml = `<span class="text-[11px] bg-amber-500/25 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">🔥 Termin DZISIAJ!</span>`;
+        } else if (diffDays <= 5) {
+          badgeHtml = `<span class="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold">Za ${diffDays} dni (${dzien}-go)</span>`;
+        } else {
+          badgeHtml = `<span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">Dzień: ${dzien}-go (za ${diffDays} dni)</span>`;
+        }
+
+        const row = document.createElement('div');
+        row.className = `flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border ${isPaid ? 'bg-slate-900/40 border-slate-800/60 opacity-75' : 'bg-slate-900/90 border-slate-800'}`;
+
+        row.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-white">${bill.nazwa}</span>
+              ${badgeHtml}
+            </div>
+            <div class="text-xs text-slate-400">
+              Konto: <strong class="text-slate-300">${bill.konto}</strong> • Stały dzień miesiąca: <strong class="text-slate-300">${dzien}.</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 ml-auto">
+            <span class="font-extrabold text-base ${isPaid ? 'text-slate-400 line-through' : 'text-white'}">${formatPLN(kwota)}</span>
+            ${!isPaid ? `
+              <button onclick="payBillNow(${bill.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                ✓ Opłać teraz
+              </button>
+            ` : `
+              <button onclick="undoPayBill(${bill.id})" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg cursor-pointer" title="Cofnij opłacenie">
+                Cofnij
+              </button>
+            `}
+            <button onclick="openBillModal(${bill.id})" class="text-slate-400 hover:text-sky-400 text-xs px-2 py-1.5 rounded-lg bg-slate-800/70 cursor-pointer" title="Edytuj termin">✏️</button>
+            <button onclick="deleteBill(${bill.id})" class="text-slate-400 hover:text-rose-400 text-xs px-2 py-1.5 rounded-lg bg-slate-800/70 cursor-pointer" title="Usuń termin">🗑️</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('unpaidBillsCount').textContent = `${unpaidCount} do opłacenia`;
+      document.getElementById('totalMonthlyBills').textContent = formatPLN(totalMonth);
+      document.getElementById('remainingMonthlyBills').textContent = formatPLN(remainingMonth);
+    }
+
+    function renderJars() {
+      const { tax, stock } = calculateJars();
+      document.getElementById('jarTaxAmount').textContent = formatPLN(tax);
+      document.getElementById('jarStockAmount').textContent = formatPLN(stock);
+      document.getElementById('jarTaxBar').style.width = `${Math.min(100, (tax / 3000) * 100)}%`;
+      document.getElementById('jarStockBar').style.width = `${Math.min(100, (stock / 5000) * 100)}%`;
+    }
+
+    function renderTransactionsAndStats() {
+      const dateFrom = document.getElementById('dateFrom').value;
+      const dateTo = document.getElementById('dateTo').value;
+      const typeFilter = document.getElementById('filterType').value;
+      const catFilter = document.getElementById('filterCategory').value;
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      const filtered = transactions.filter(t => {
+        if (selectedAccount !== 'ALL') {
+          const matchesAcc = t.konto === selectedAccount || (t.typ === 'transfer' && t.konto_docelowe === selectedAccount);
+          if (!matchesAcc) return false;
+        }
+        if (dateFrom && t.data < dateFrom) return false;
+        if (dateTo && t.data > dateTo) return false;
+        if (typeFilter !== 'ALL' && t.typ !== typeFilter) return false;
+        if (catFilter !== 'ALL' && t.kategoria !== catFilter) return false;
+        if (search && !(t.opis || '').toLowerCase().includes(search) && !(t.kategoria || '').toLowerCase().includes(search)) return false;
+        return true;
+      }).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+
+      let periodIn = 0;
+      let periodOut = 0;
+
+      filtered.forEach(t => {
+        const amt = Number(t.kwota);
+        if (t.typ === 'wplyw') periodIn += amt;
+        if (t.typ === 'wydatek') periodOut += amt;
+      });
+
+      const net = periodIn - periodOut;
+      document.getElementById('periodIncome').textContent = formatPLN(periodIn);
+      document.getElementById('periodExpense').textContent = formatPLN(periodOut);
+      const balEl = document.getElementById('periodBalance');
+      balEl.textContent = (net >= 0 ? '+' : '') + formatPLN(net);
+      balEl.className = `text-xl font-extrabold mt-0.5 ${net >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+
+      const tbody = document.getElementById('transactionsTableBody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Brak operacji spełniających wybrane kryteria.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(t => {
+        const amt = Number(t.kwota);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/40 transition';
+
+        let typeBadge = '';
+        let accountText = t.konto;
+        let amountClass = '';
+        let amountPrefix = '';
+
+        if (t.typ === 'wplyw') {
+          typeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">+ WPŁYW</span>`;
+          amountClass = 'text-emerald-400 font-bold';
+          amountPrefix = '+';
+        } else if (t.typ === 'wydatek') {
+          typeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400">− WYDATEK</span>`;
+          amountClass = 'text-rose-400 font-bold';
+          amountPrefix = '−';
+        } else {
+          typeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400">⇄ TRANSFER</span>`;
+          accountText = `${t.konto} ➔ ${t.konto_docelowe}`;
+          amountClass = 'text-sky-300 font-bold';
+          amountPrefix = '';
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${t.data}</td>
+          <td class="py-3 px-3 whitespace-nowrap">${typeBadge}</td>
+          <td class="py-3 px-3 text-xs font-semibold text-slate-200 whitespace-nowrap">${accountText}</td>
+          <td class="py-3 px-3 text-xs text-slate-400">${t.kategoria || '—'}</td>
+          <td class="py-3 px-3 text-xs text-white font-medium">${t.opis || '—'}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap ${amountClass}">${amountPrefix}${formatPLN(amt)}</td>
+          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+            <button onclick="editTransaction(${t.id})" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-2.5 py-1 rounded-lg transition cursor-pointer">Edytuj</button>
+            <button onclick="deleteTransaction(${t.id})" class="text-xs bg-slate-800 hover:bg-rose-900/60 text-rose-400 px-2 py-1 rounded-lg transition cursor-pointer">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderAccounts();
+      renderBills();
+      renderJars();
+      renderTransactionsAndStats();
+    }
+
+    function setAccountFilter(accId) {
+      selectedAccount = accId;
+      renderAll();
+    }
+
+    function setDatePreset(preset) {
+      document.querySelectorAll('.date-preset-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const activeBtn = document.getElementById(`preset-${preset}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+        activeBtn.classList.add('bg-sky-600', 'text-white');
+      }
+
+      const now = new Date();
+      const fromInput = document.getElementById('dateFrom');
+      const toInput = document.getElementById('dateTo');
+
+      if (preset === 'today') {
+        fromInput.value = todayStr();
+        toInput.value = todayStr();
+      } else if (preset === '7days') {
+        const d = new Date();
+        d.setDate(now.getDate() - 7);
+        fromInput.value = d.toISOString().split('T')[0];
+        toInput.value = todayStr();
+      } else if (preset === 'month') {
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        fromInput.value = firstDay.toISOString().split('T')[0];
+        toInput.value = todayStr();
+      } else {
+        fromInput.value = '';
+        toInput.value = '';
+      }
+      renderAll();
+    }
+
+    function onCustomDateChange() {
+      document.querySelectorAll('.date-preset-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      renderAll();
+    }
+
+    // --- MODAL TRANSAKCJI ---
+    function openModal(type, existingTx = null) {
+      const modal = document.getElementById('txModal');
+      document.getElementById('txType').value = type;
+      document.getElementById('txId').value = existingTx ? existingTx.id : '';
+
+      const titleEl = document.getElementById('txModalTitle');
+      const singleAcc = document.getElementById('singleAccountWrapper');
+      const transferAcc = document.getElementById('transferAccountWrapper');
+      const catWrap = document.getElementById('categoryWrapper');
+      const jarWrap = document.getElementById('jarOptionsWrapper');
+      const submitBtn = document.getElementById('txSubmitBtn');
+
+      if (type === 'wplyw') {
+        titleEl.textContent = existingTx ? 'Edytuj Wpływ' : '🟢 Dodaj Wpływ';
+        singleAcc.classList.remove('hidden');
+        transferAcc.classList.add('hidden');
+        catWrap.classList.remove('hidden');
+        jarWrap.classList.remove('hidden');
+        submitBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer';
+      } else if (type === 'wydatek') {
+        titleEl.textContent = existingTx ? 'Edytuj Wydatek' : '🔴 Dodaj Wydatek';
+        singleAcc.classList.remove('hidden');
+        transferAcc.classList.add('hidden');
+        catWrap.classList.remove('hidden');
+        jarWrap.classList.add('hidden');
+        submitBtn.className = 'px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold cursor-pointer';
+      } else {
+        titleEl.textContent = existingTx ? 'Edytuj Transfer' : '🔄 Transfer między kontami';
+        singleAcc.classList.add('hidden');
+        transferAcc.classList.remove('hidden');
+        catWrap.classList.add('hidden');
+        jarWrap.classList.add('hidden');
+        submitBtn.className = 'px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold cursor-pointer';
+      }
+
+      if (existingTx) {
+        document.getElementById('txAmount').value = existingTx.kwota;
+        document.getElementById('txDate').value = existingTx.data;
+        document.getElementById('txDesc').value = existingTx.opis || '';
+        if (type === 'transfer') {
+          document.getElementById('txFromAccount').value = existingTx.konto;
+          document.getElementById('txToAccount').value = existingTx.konto_docelowe;
+        } else {
+          document.getElementById('txAccount').value = existingTx.konto;
+          document.getElementById('txCategory').value = existingTx.kategoria || 'Sprzedaż Outlet';
+        }
+        document.getElementById('txAutoTax').checked = !!existingTx.odloz_podatek;
+        document.getElementById('txAutoStock').checked = !!existingTx.odloz_towar;
+      } else {
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txDate').value = todayStr();
+        document.getElementById('txDesc').value = '';
+        if (selectedAccount !== 'ALL') {
+          document.getElementById('txAccount').value = selectedAccount;
+        }
+        document.getElementById('txCategory').value = type === 'wplyw' ? 'Sprzedaż Outlet' : 'Towar do dalszej sprzedaży';
+        document.getElementById('txAutoTax').checked = true;
+        document.getElementById('txAutoStock').checked = true;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('txModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveTransaction(e) {
+      e.preventDefault();
+      const id = document.getElementById('txId').value;
+      const typ = document.getElementById('txType').value;
+      const kwota = parseFloat(document.getElementById('txAmount').value);
+      const data = document.getElementById('txDate').value;
+      const opis = document.getElementById('txDesc').value.trim();
+
+      let payload = { typ, kwota, data, opis };
+
+      if (typ === 'transfer') {
+        const konto = document.getElementById('txFromAccount').value;
+        const konto_docelowe = document.getElementById('txToAccount').value;
+        if (konto === konto_docelowe) {
+          alert('Wybierz dwa różne konta do transferu!');
+          return;
+        }
+        payload.konto = konto;
+        payload.konto_docelowe = konto_docelowe;
+        payload.kategoria = 'Transfer między kontami';
+        payload.odloz_podatek = false;
+        payload.odloz_towar = false;
+      } else {
+        payload.konto = document.getElementById('txAccount').value;
+        payload.konto_docelowe = null;
+        payload.kategoria = document.getElementById('txCategory').value;
+        payload.odloz_podatek = typ === 'wplyw' ? document.getElementById('txAutoTax').checked : false;
+        payload.odloz_towar = typ === 'wplyw' ? document.getElementById('txAutoStock').checked : false;
+      }
+
+      const btn = document.getElementById('txSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Zapisywanie...';
+
+      let res;
+      if (id) {
+        res = await sb.from('finanse_transakcje').update(payload).eq('id', Number(id));
+      } else {
+        res = await sb.from('finanse_transakcje').insert([payload]);
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Zapisz operację';
+
+      if (res.error) {
+        alert('Błąd zapisu do Supabase: ' + res.error.message);
+        return;
+      }
+
+      closeModal();
+      await loadFromSupabase();
+    }
+
+    function editTransaction(id) {
+      const tx = transactions.find(t => t.id === id);
+      if (tx) openModal(tx.typ, tx);
+    }
+
+    async function deleteTransaction(id) {
+      if (!confirm('Czy na pewno usunąć ten wpis? Salda kont przeliczą się automatycznie.')) return;
+      const { error } = await sb.from('finanse_transakcje').delete().eq('id', id);
+      if (error) {
+        alert('Błąd usuwania: ' + error.message);
+        return;
+      }
+      await loadFromSupabase();
+    }
+
+    // --- TERMINY I STAŁE RATY ---
+    function openBillModal(id = null) {
+      const modal = document.getElementById('billModal');
+      if (id) {
+        const bill = bills.find(b => b.id === id);
+        document.getElementById('billModalTitle').textContent = 'Edytuj Stały Termin';
+        document.getElementById('billId').value = bill.id;
+        document.getElementById('billName').value = bill.nazwa;
+        document.getElementById('billDay').value = bill.dzien_miesiaca;
+        document.getElementById('billAmount').value = bill.kwota;
+        document.getElementById('billAccount').value = bill.konto;
+      } else {
+        document.getElementById('billModalTitle').textContent = 'Dodaj Stały Termin / Ratę';
+        document.getElementById('billId').value = '';
+        document.getElementById('billName').value = '';
+        document.getElementById('billDay').value = '';
+        document.getElementById('billAmount').value = '';
+        document.getElementById('billAccount').value = 'PKO Prywatne';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBillModal() {
+      const modal = document.getElementById('billModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveBill(e) {
+      e.preventDefault();
+      const id = document.getElementById('billId').value;
+      const payload = {
+        nazwa: document.getElementById('billName').value.trim(),
+        dzien_miesiaca: parseInt(document.getElementById('billDay').value, 10),
+        kwota: parseFloat(document.getElementById('billAmount').value),
+        konto: document.getElementById('billAccount').value
+      };
+
+      const btn = document.getElementById('billSubmitBtn');
+      btn.disabled = true;
+
+      let res;
+      if (id) {
+        res = await sb.from('finanse_terminy').update(payload).eq('id', Number(id));
+      } else {
+        res = await sb.from('finanse_terminy').insert([payload]);
+      }
+
+      btn.disabled = false;
+
+      if (res.error) {
+        alert('Błąd zapisu terminu: ' + res.error.message);
+        return;
+      }
+
+      closeBillModal();
+      await loadFromSupabase();
+    }
+
+    async function payBillNow(id) {
+      const bill = bills.find(b => b.id === id);
+      if (!bill) return;
+
+      const monthKey = currentMonthKey();
+      const [billRes, txRes] = await Promise.all([
+        sb.from('finanse_terminy').update({ oplacone_miesiac: monthKey }).eq('id', id),
+        sb.from('finanse_transakcje').insert([{
+          data: todayStr(),
+          typ: 'wydatek',
+          kwota: Number(bill.kwota),
+          konto: bill.konto,
+          kategoria: 'Raty / Kredyty',
+          opis: `Opłata stała: ${bill.nazwa}`
+        }])
+      ]);
+
+      if (billRes.error || txRes.error) {
+        alert('Błąd podczas księgowania opłaty.');
+        return;
+      }
+
+      await loadFromSupabase();
+    }
+
+    async function undoPayBill(id) {
+      const { error } = await sb.from('finanse_terminy').update({ oplacone_miesiac: null }).eq('id', id);
+      if (error) {
+        alert('Błąd cofania statusu: ' + error.message);
+        return;
+      }
+      await loadFromSupabase();
+    }
+
+    async function deleteBill(id) {
+      if (!confirm('Usunąć ten stały termin z listy?')) return;
+      const { error } = await sb.from('finanse_terminy').delete().eq('id', id);
+      if (error) {
+        alert('Błąd usuwania terminu: ' + error.message);
+        return;
+      }
+      await loadFromSupabase();
+    }
+
+    // Start aplikacji
+    setDatePreset('month');
+    loadFromSupabase();
+  </script>
+</body>
+</html>
