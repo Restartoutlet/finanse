@@ -1,1354 +1,193 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Finanse & Przepływy – Centrum Kontroli</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background-color: #0b1120; color: #f8fafc; }
-    .glass-card { background: linear-gradient(145deg, #131c31 0%, #0f172a 100%); border: 1px solid #1e293b; }
-    .account-card { transition: all 0.2s ease; cursor: pointer; }
-    .account-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
-    .account-card.active { border: 2px solid #38bdf8; box-shadow: 0 0 20px rgba(56, 189, 248, 0.15); }
-    .credit-card { background: linear-gradient(145deg, #1e1633 0%, #111827 100%); border: 1px solid #4c1d95; }
-    .credit-card:hover { border-color: #a78bfa; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142538">
+<title>Restart Finanse 2.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1622;--panel:#172436;--line:#2c3b4e;--muted:#a3b4c8;--ink:#eef5ff;--green:#57d6a5;--red:#ff929a;--amber:#f4c778;--blue:#8ebeff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#23354a;font-weight:650}button:hover{background:#324a63}button:disabled{opacity:.5;cursor:wait}.primary{background:#1b806a;border-color:#1b806a;color:white}.primary:hover{background:#25977e}.danger{color:var(--red)}.quiet{background:transparent}.small{font-size:13px;padding:6px 9px}.layout{max-width:1280px;margin:auto;padding:0 24px 36px}header{background:#142538;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}.head{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px}.brand{font-size:20px;font-weight:820;letter-spacing:-.6px}.brand span{color:var(--green)}.sub,.muted,small{color:var(--muted)}.sub{font-size:12px}.status{font-size:12px;color:var(--muted);max-width:260px;overflow-wrap:anywhere}.nav{display:flex;gap:6px;padding:13px 0;overflow:auto}.nav button{white-space:nowrap;flex:0 0 auto;background:transparent;border-color:transparent}.nav button.active{background:#253d54;border-color:#415d77;color:#d9ecff}.toolbar,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.between{justify-content:space-between}.toolbar{margin:12px 0 18px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}.summary{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 22px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.metric .value{font-size:clamp(20px,2.4vw,32px);font-weight:820;letter-spacing:-.7px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.value{font-size:27px;font-weight:800;letter-spacing:-.55px;overflow-wrap:anywhere}.card-title{font-size:16px;font-weight:750;overflow-wrap:anywhere}.metric .muted{font-size:12px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.65px}h2{font-size:20px;margin:20px 0 10px}h3{font-size:16px}.section-title{margin:22px 0 10px}.lines{display:grid;gap:7px;margin:13px 0}.line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px}.line span:first-child{color:var(--muted)}.line b{text-align:right;overflow-wrap:anywhere}.account{border-top:3px solid var(--accent,#8ebeff)}.pill{font-size:12px;display:inline-block;padding:3px 8px;border-radius:20px;background:#293b51;color:var(--muted)}.warning{border:1px solid #6b5433;background:#302819;padding:12px 14px;border-radius:10px;color:#ffe1a3;font-size:13px;margin:12px 0}.ok{color:var(--green)}.progress{height:8px;background:#0d1622;border-radius:9px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:var(--green);border-radius:9px}.list{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);padding:13px 15px;border:1px solid var(--line);border-radius:12px}.item>div:first-child{min-width:0;flex:1 1 200px;overflow-wrap:anywhere}.item .actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.item .amount{font-weight:800;font-variant-numeric:tabular-nums}.empty{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}input,select,textarea{width:100%;color:var(--ink);background:#101d2c;border:1px solid #415368;border-radius:8px;padding:10px;min-width:0}input[type=checkbox]{width:auto;margin-right:6px}label{display:grid;gap:5px;font-size:13px;color:var(--muted)}label.check{display:flex;align-items:center;gap:6px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.span{grid-column:1/-1}.filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px}.modal{position:fixed;inset:0;z-index:20;background:#02080dbb;display:grid;place-items:center;padding:12px}.dialog{width:min(560px,100%);max-height:92dvh;overflow:auto;background:#18283b;border:1px solid #486077;border-radius:17px;padding:20px;box-shadow:0 24px 100px #0008}.dialog h2{margin:0 0 16px}.dialog footer{display:flex;justify-content:flex-end;gap:9px;padding-top:16px}.error{color:var(--red);font-size:13px;margin-top:8px}.hidden,[hidden]{display:none!important}.login{max-width:460px;margin:8vh auto;padding:24px}.login .fields{display:grid;grid-template-columns:1fr}.login button{width:100%}.chart{display:grid;gap:10px}.chartrow{display:grid;grid-template-columns:85px 1fr;gap:8px;align-items:center;font-size:12px}.bars{display:grid;gap:3px}.bar{height:18px;border-radius:4px;background:#101b28;position:relative;overflow:hidden}.bar i{display:block;height:100%;min-width:0;background:#298b72}.bar.exp i{background:#b05868}.bar span{position:absolute;inset:0;padding:0 5px;color:white;font-size:11px;text-shadow:0 1px 2px black}.toast{position:fixed;z-index:40;bottom:22px;right:22px;max-width:min(420px,90vw);border:1px solid #45647b;background:#223d50;padding:12px 16px;border-radius:10px;box-shadow:0 5px 25px #0008}.chip{padding:3px 7px;background:#263a4d;border-radius:5px;font-size:12px}.split{display:grid;grid-template-columns:2fr 1fr;gap:12px}.demo{background:#664d24;color:#fff4d7;padding:8px 24px;text-align:center;font-size:13px}.mobile-label{display:none}
+@media(max-width:740px){.layout{padding:0 13px 102px}.head{padding:12px 13px}.brand{font-size:18px}.head .status{font-size:11px}.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#142538;border-top:1px solid #41576b;padding:7px 5px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible}.nav button{font-size:10px;padding:7px 2px;display:grid;text-align:center;justify-content:center;gap:2px}.nav button .ico{font-size:19px;line-height:1}.summary{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:12px}.metric .value{font-size:22px}.toolbar{gap:6px}.toolbar button{font-size:13px;flex:1}.grid{gap:9px}.panel{padding:14px}.split{grid-template-columns:1fr}.filter{grid-template-columns:1fr 1fr}.item .actions{width:100%;justify-content:flex-end}.toast{bottom:82px;right:10px}.fields{grid-template-columns:1fr 1fr}.dialog{padding:15px}.login{margin:24px auto}.desktop-only{display:none}.mobile-label{display:inline}.chartrow{grid-template-columns:72px 1fr}}
+@media(max-width:360px){.fields,.filter{grid-template-columns:1fr}.summary{grid-template-columns:1fr}.brand{font-size:16px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="min-h-screen pb-14">
-
-  <!-- Górny pasek -->
-  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-xl">
-          zł
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg font-bold text-white leading-tight">Finanse & Przepływy</h1>
-            <span id="dbStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              Łączenie z chmurą...
-            </span>
-          </div>
-          <p class="text-xs text-slate-400">Kontrola portfeli, karty kredytowej, terminów rat i słoików</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <div class="text-right mr-2 hidden sm:block">
-          <div class="text-[11px] uppercase tracking-wider text-slate-400">Łącznie na kontach (bez karty)</div>
-          <div id="totalAllAccounts" class="text-lg font-extrabold text-white">0,00 zł</div>
-        </div>
-        <button onclick="openModal('wplyw')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 transition cursor-pointer">
-          <span>+ WPŁYW</span>
-        </button>
-        <button onclick="openModal('wydatek')" class="bg-rose-600 hover:bg-rose-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-lg shadow-rose-950/50 transition cursor-pointer">
-          <span>− WYDATEK</span>
-        </button>
-        <button onclick="openModal('transfer')" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm flex items-center gap-1.5 shadow-lg shadow-sky-950/50 transition cursor-pointer">
-          <span>⇄ TRANSFER</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
-
-    <!-- 1. KARTY KONT + KARTA KREDYTOWA -->
-    <section class="space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Twoje Portfele (kliknij, aby filtrować historię)</h2>
-        <button id="clearAccountFilterBtn" onclick="setAccountFilter('ALL')" class="hidden text-xs text-sky-400 hover:text-sky-300 font-medium cursor-pointer">
-          Pokaż wszystkie konta ✕
-        </button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="accountsGrid"></div>
-
-      <!-- Karta kredytowa (osobno, poza historią i sumą głównych kont) -->
-      <div>
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-violet-300">Karta Kredytowa (poza główną historią — liczy dostępny limit)</h3>
-          <button onclick="openCreditLimitModal()" class="text-xs bg-violet-950/80 hover:bg-violet-900 text-violet-200 border border-violet-700/60 px-2.5 py-1 rounded-lg font-semibold cursor-pointer">
-            ✎ Zmień limit karty
-          </button>
-        </div>
-        <div id="creditCardContainer"></div>
-      </div>
-    </section>
-
-    <!-- 2. PILNE TERMINY I STAŁE OPŁATY + WIRTUALNE SŁOIKI -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-      <!-- Pilne Terminy (7 kolumn) -->
-      <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <div>
-              <h3 class="text-base font-bold text-white flex items-center gap-2">
-                <span>📅 Pilne Terminy i Stałe Raty</span>
-                <span id="unpaidBillsCount" class="text-xs bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">0 do opłacenia</span>
-              </h3>
-              <p class="text-xs text-slate-400 mt-0.5">Kliknij „Opłać teraz”, aby zaksięgować wydatek z konta i odhaczyć termin</p>
-            </div>
-            <button onclick="openBillModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer">
-              + Dodaj termin
-            </button>
-          </div>
-
-          <div id="billsList" class="space-y-2.5"></div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
-          <span>Suma wszystkich stałych opłat w miesiącu: <strong id="totalMonthlyBills" class="text-slate-200">0,00 zł</strong></span>
-          <span>Pozostało w tym miesiącu: <strong id="remainingMonthlyBills" class="text-amber-400">0,00 zł</strong></span>
-        </div>
-      </div>
-
-      <!-- Wirtualne Słoiki (5 kolumn) -->
-      <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h3 class="text-base font-bold text-white">🏺 Słoiki Celowe (Rezerwy)</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Odkładane przy zaznaczeniu opcji we wpływach (bez karty kredytowej)</p>
-          </div>
-          <button onclick="openJarsModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer shrink-0">
-            ✎ Edytuj słoiki
-          </button>
-        </div>
-
-        <div id="jarsList" class="space-y-3"></div>
-
-        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 flex items-center justify-between">
-          <span>Możesz zmieniać procenty, nazwy i dodawać własne słoiki w „Edytuj słoiki”.</span>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- 3. FILTRY DAT, STATYSTYKI OKRESU I HISTORIA OPERACJI -->
-    <section class="glass-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-        <div>
-          <h3 class="text-base font-bold text-white">📊 Historia i Statystyki Okresu</h3>
-          <p class="text-xs text-slate-400">Operacje na karcie kredytowej nie są tu wliczane — masz ją w osobnym kafelku wyżej</p>
-        </div>
-
-        <!-- Pasek wyboru dat -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="setDatePreset('month')" id="preset-month" class="date-preset-btn bg-sky-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Ten miesiąc</button>
-          <button onclick="setDatePreset('7days')" id="preset-7days" class="date-preset-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Ostatnie 7 dni</button>
-          <button onclick="setDatePreset('today')" id="preset-today" class="date-preset-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Dziś</button>
-          <button onclick="setDatePreset('all')" id="preset-all" class="date-preset-btn bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">Wszystko</button>
-
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1">
-            <span class="text-[11px] text-slate-400">Od:</span>
-            <input type="date" id="dateFrom" onchange="onCustomDateChange()" class="bg-transparent text-xs text-white focus:outline-none">
-            <span class="text-[11px] text-slate-400 ml-1">Do:</span>
-            <input type="date" id="dateTo" onchange="onCustomDateChange()" class="bg-transparent text-xs text-white focus:outline-none">
-          </div>
-        </div>
-      </div>
-
-      <!-- Pasek statystyk wybranego okresu -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-emerald-950/30 border border-emerald-500/25 rounded-xl px-4 py-3 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Wpływy w okresie</div>
-            <div id="periodIncome" class="text-xl font-extrabold text-emerald-300 mt-0.5">0,00 zł</div>
-          </div>
-          <span class="text-2xl">📈</span>
-        </div>
-
-        <div class="bg-rose-950/30 border border-rose-500/25 rounded-xl px-4 py-3 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-rose-400 font-semibold">Wydatki w okresie</div>
-            <div id="periodExpense" class="text-xl font-extrabold text-rose-300 mt-0.5">0,00 zł</div>
-          </div>
-          <span class="text-2xl">📉</span>
-        </div>
-
-        <div class="bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 flex items-center justify-between">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bilans okresu (Czysty ruch)</div>
-            <div id="periodBalance" class="text-xl font-extrabold text-white mt-0.5">0,00 zł</div>
-          </div>
-          <span class="text-2xl">⚖️</span>
-        </div>
-      </div>
-
-      <!-- Filtry kategorii i wyszukiwarka -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="filterType" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-500">
-            <option value="ALL">Wszystkie typy operacji</option>
-            <option value="wplyw">Tylko Wpływy (+)</option>
-            <option value="wydatek">Tylko Wydatki (−)</option>
-            <option value="transfer">Tylko Transfery (⇄)</option>
-          </select>
-
-          <select id="filterCategory" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-sky-500">
-            <option value="ALL">Wszystkie kategorie</option>
-            <option value="Sprzedaż Outlet">Sprzedaż Outlet</option>
-            <option value="Usługi / Zlecenia">Usługi / Zlecenia</option>
-            <option value="Towar do dalszej sprzedaży">Towar do dalszej sprzedaży</option>
-            <option value="Raty / Kredyty">Raty / Kredyty</option>
-            <option value="Podatki / ZUS">Podatki / ZUS</option>
-            <option value="Paliwo / Auto">Paliwo / Auto</option>
-            <option value="Życie / Dom / Rachunki">Życie / Dom / Rachunki</option>
-            <option value="Transfer między kontami">Transfer między kontami</option>
-          </select>
-        </div>
-
-        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Szukaj w opisie (np. rata, Vinted, paleta)..." class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-3 py-2 w-full sm:w-64 focus:outline-none focus:border-sky-500">
-      </div>
-
-      <!-- Tabela operacji -->
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-              <th class="py-3 px-3">Data</th>
-              <th class="py-3 px-3">Typ</th>
-              <th class="py-3 px-3">Konto</th>
-              <th class="py-3 px-3">Kategoria</th>
-              <th class="py-3 px-3">Opis</th>
-              <th class="py-3 px-3 text-right">Kwota</th>
-              <th class="py-3 px-3 text-right">Akcje</th>
-            </tr>
-          </thead>
-          <tbody id="transactionsTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
-        </table>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- MODAL DODAWANIA / EDYCJI TRANSAKCJI -->
-  <div id="txModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 id="txModalTitle" class="text-lg font-bold text-white">Nowa operacja</h3>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
-      </div>
-
-      <form id="txForm" onsubmit="saveTransaction(event)" class="space-y-3.5">
-        <input type="hidden" id="txId">
-        <input type="hidden" id="txType">
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Kwota (zł)</label>
-            <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-base focus:outline-none focus:border-sky-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Data operacji</label>
-            <input type="date" id="txDate" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
-          </div>
-        </div>
-
-        <div id="singleAccountWrapper">
-          <label id="txAccountLabel" class="block text-xs font-semibold text-slate-400 mb-1">Konto</label>
-          <select id="txAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
-            <option value="Firmowe">🏢 Firmowe</option>
-            <option value="PKO Prywatne">🏦 PKO Prywatne</option>
-            <option value="ZEN">💳 ZEN</option>
-            <option value="Gotówka">💵 Gotówka</option>
-            <option value="Revolut">🌐 Revolut</option>
-            <option value="Nest">🌱 Nest</option>
-            <option value="Karta kredytowa">💎 Karta kredytowa (limit 3 500 zł)</option>
-          </select>
-        </div>
-
-        <div id="transferAccountWrapper" class="hidden grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Skąd (wypływa)</label>
-            <select id="txFromAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm">
-              <option value="ZEN">💳 ZEN</option>
-              <option value="Firmowe">🏢 Firmowe</option>
-              <option value="PKO Prywatne">🏦 PKO Prywatne</option>
-              <option value="Gotówka">💵 Gotówka</option>
-              <option value="Revolut">🌐 Revolut</option>
-              <option value="Nest">🌱 Nest</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Dokąd (wpływa)</label>
-            <select id="txToAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm">
-              <option value="PKO Prywatne">🏦 PKO Prywatne</option>
-              <option value="Firmowe">🏢 Firmowe</option>
-              <option value="ZEN">💳 ZEN</option>
-              <option value="Gotówka">💵 Gotówka</option>
-              <option value="Revolut">🌐 Revolut</option>
-              <option value="Nest">🌱 Nest</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="categoryWrapper">
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Kategoria</label>
-          <select id="txCategory" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
-            <option value="Sprzedaż Outlet">Sprzedaż Outlet</option>
-            <option value="Usługi / Zlecenia">Usługi / Zlecenia</option>
-            <option value="Towar do dalszej sprzedaży">Towar do dalszej sprzedaży</option>
-            <option value="Raty / Kredyty">Raty / Kredyty</option>
-            <option value="Podatki / ZUS">Podatki / ZUS</option>
-            <option value="Paliwo / Auto">Paliwo / Auto</option>
-            <option value="Życie / Dom / Rachunki">Życie / Dom / Rachunki</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Opis (krótka notatka)</label>
-          <input type="text" id="txDesc" required placeholder="np. Wypłata Vinted, Rata PKO, Paliwo..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
-        </div>
-
-        <div id="jarOptionsWrapper" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
-          <div class="text-[11px] font-semibold text-slate-400">Odkładanie do słoików (przy tym wpływie):</div>
-          <div id="txJarCheckboxes" class="space-y-1.5"></div>
-        </div>
-
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Anuluj</button>
-          <button type="submit" id="txSubmitBtn" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer">Zapisz operację</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL DODAWANIA / EDYCJI TERMINU PŁATNOŚCI -->
-  <div id="billModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 id="billModalTitle" class="text-lg font-bold text-white">Stały Termin / Rata</h3>
-        <button onclick="closeBillModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
-      </div>
-
-      <form id="billForm" onsubmit="saveBill(event)" class="space-y-3.5">
-        <input type="hidden" id="billId">
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Nazwa opłaty / raty</label>
-          <input type="text" id="billName" required placeholder="np. Rata kredytu PKO, Rata auto, ZUS" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Dzień miesiąca (1–31)</label>
-            <input type="number" min="1" max="31" id="billDay" required placeholder="12" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-sky-500">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Kwota (zł)</label>
-            <input type="number" step="0.01" min="0.01" id="billAmount" required placeholder="1700.00" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-sky-500">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Z którego konta schodzi</label>
-          <select id="billAccount" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-sky-500">
-            <option value="PKO Prywatne">🏦 PKO Prywatne</option>
-            <option value="Firmowe">🏢 Firmowe</option>
-            <option value="ZEN">💳 ZEN</option>
-            <option value="Gotówka">💵 Gotówka</option>
-            <option value="Revolut">🌐 Revolut</option>
-            <option value="Nest">🌱 Nest</option>
-          </select>
-        </div>
-
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" onclick="closeBillModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold cursor-pointer">Anuluj</button>
-          <button type="submit" id="billSubmitBtn" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold cursor-pointer">Zapisz termin</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL EDYCJI LIMITU KARTY KREDYTOWEJ -->
-  <div id="creditLimitModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-violet-700/60 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">💎 Limit Karty Kredytowej</h3>
-        <button onclick="closeCreditLimitModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
-      </div>
-      <form onsubmit="saveCreditLimit(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Całkowity limit na karcie (zł)</label>
-          <input type="number" step="0.01" min="0" id="creditLimitInput" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-bold text-base focus:outline-none focus:border-violet-500">
-          <p class="text-[11px] text-slate-400 mt-1">Wydatek pomniejsza dostępny limit, wpłata na kartę go zwiększa.</p>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeCreditLimitModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Anuluj</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold cursor-pointer">Zapisz limit</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL EDYCJI SŁOIKÓW I PROCENTÓW -->
-  <div id="jarsModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white">🏺 Edycja Słoików Celowych i Procentów</h3>
-        <button onclick="closeJarsModal()" class="text-slate-400 hover:text-white text-xl cursor-pointer">✕</button>
-      </div>
-
-      <div id="jarsEditorRows" class="space-y-2.5"></div>
-
-      <button type="button" onclick="addJarRow()" class="w-full py-2 rounded-xl border border-dashed border-slate-700 hover:border-sky-500 text-xs font-semibold text-sky-300 cursor-pointer">
-        + Dodaj nowy słoik
-      </button>
-
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
-        <button type="button" onclick="closeJarsModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">Anuluj</button>
-        <button type="button" onclick="saveJarsConfig()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">Zapisz słoiki</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // ==========================================
-    // POŁĄCZENIE Z TWOJĄ BAZĄ SUPABASE
-    // ==========================================
-    const SUPABASE_URL = 'https://skwduylwrbmyptmoslme.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_-Ulrf4pYcwZCJv-1V55qxw_24bnPRG-';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const CREDIT_CARD_NAME = 'Karta kredytowa';
-    const STORAGE_CREDIT_LIMIT_KEY = 'finanse_credit_limit_v1';
-    const STORAGE_JARS_KEY = 'finanse_jars_config_v1';
-
-    const ACCOUNTS = [
-      { id: 'Firmowe', name: 'Firmowe', icon: '🏢', subtitle: 'Faktury, PayU, ZUS' },
-      { id: 'PKO Prywatne', name: 'PKO Prywatne', icon: '🏦', subtitle: 'Raty 12-go i 15-go, dom' },
-      { id: 'ZEN', name: 'ZEN', icon: '💳', subtitle: 'Vinted, OLX, zakupy towaru' },
-      { id: 'Gotówka', name: 'Gotówka', icon: '💵', subtitle: 'Zlecenia lokalne, papier' },
-      { id: 'Revolut', name: 'Revolut', icon: '🌐', subtitle: 'Waluty, płatności online, przelewy' },
-      { id: 'Nest', name: 'Nest', icon: '🌱', subtitle: 'Konto Nest — bieżące środki' }
-    ];
-
-    const DEFAULT_JARS = [
-      { id: 'tax', name: 'Rezerwa Podatki / ZUS', pct: 12, desc: 'Odłożone na zobowiązania skarbowe', deductCategory: 'Podatki / ZUS', color: 'amber' },
-      { id: 'stock', name: 'Budżet na Towar', pct: 30, desc: 'Pula na zatowarowanie (pomniejszana przy zakupie towaru)', deductCategory: 'Towar do dalszej sprzedaży', color: 'indigo' }
-    ];
-
-    function loadCreditLimit() {
-      const saved = localStorage.getItem(STORAGE_CREDIT_LIMIT_KEY);
-      const val = saved !== null ? parseFloat(saved) : 3500;
-      return Number.isFinite(val) && val >= 0 ? val : 3500;
-    }
-
-    function saveCreditLimitValue(val) {
-      localStorage.setItem(STORAGE_CREDIT_LIMIT_KEY, String(Math.max(0, Number(val) || 0)));
-    }
-
-    function loadJarsConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_JARS_KEY);
-        if (!raw) return DEFAULT_JARS.map(j => ({ ...j }));
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch (e) {}
-      return DEFAULT_JARS.map(j => ({ ...j }));
-    }
-
-    function saveJarsConfigStorage(list) {
-      localStorage.setItem(STORAGE_JARS_KEY, JSON.stringify(list));
-    }
-
-    let creditLimit = loadCreditLimit();
-    let jarsConfig = loadJarsConfig();
-    let transactions = [];
-    let bills = [];
-    let selectedAccount = 'ALL';
-
-    const todayStr = () => new Date().toISOString().split('T')[0];
-    const currentMonthKey = () => new Date().toISOString().slice(0, 7);
-
-    function formatPLN(val) {
-      return Number(val || 0).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function setStatus(ok, text) {
-      const badge = document.getElementById('dbStatusBadge');
-      if (ok) {
-        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        badge.textContent = text || '● Połączono z chmurą';
-      } else {
-        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
-        badge.textContent = text || '● Błąd połączenia';
-      }
-    }
-
-    // Pobieranie wszystkich danych z Supabase
-    async function loadFromSupabase() {
-      setStatus(true, '⏳ Synchronizacja...');
-      const [txRes, billsRes] = await Promise.all([
-        sb.from('finanse_transakcje').select('*').order('data', { ascending: false }).order('id', { ascending: false }),
-        sb.from('finanse_terminy').select('*').order('dzien_miesiaca', { ascending: true })
-      ]);
-
-      if (txRes.error || billsRes.error) {
-        console.error(txRes.error || billsRes.error);
-        setStatus(false, '● Błąd odczytu bazy');
-        alert('Nie udało się pobrać danych z Supabase. Sprawdź, czy tabele finanse_transakcje i finanse_terminy zostały utworzone.');
-        return;
-      }
-
-      transactions = txRes.data || [];
-      bills = billsRes.data || [];
-      setStatus(true, '● Online (Supabase)');
-      renderAll();
-    }
-
-    // Główne konta (bez karty kredytowej)
-    function getMainTransactions() {
-      return transactions.filter(t => t.konto !== CREDIT_CARD_NAME && t.konto_docelowe !== CREDIT_CARD_NAME);
-    }
-
-    // Operacje samej karty kredytowej (wydatek = bierzesz z karty / minusuje dostępny limit; wpływ = wpłata na kartę / plusuje dostępny limit)
-    function getCreditCardState() {
-      const cardTxs = transactions
-        .filter(t => t.konto === CREDIT_CARD_NAME)
-        .sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
-
-      let netUsed = 0; // dodatnie = wzięte z karty (zadłużenie), ujemne = nadpłata ponad limit
-      cardTxs.forEach(t => {
-        const amt = Number(t.kwota);
-        if (t.typ === 'wydatek') netUsed += amt;
-        else if (t.typ === 'wplyw') netUsed -= amt;
-      });
-
-      const availableLimit = creditLimit - netUsed;
-      return {
-        cardTxs,
-        debt: Math.max(0, netUsed),
-        availableLimit
-      };
-    }
-
-    function calculateAccountBalances() {
-      const balances = {};
-      ACCOUNTS.forEach(a => { balances[a.id] = 0; });
-
-      getMainTransactions().forEach(t => {
-        const amt = Number(t.kwota);
-        if (t.typ === 'wplyw') {
-          balances[t.konto] = (balances[t.konto] || 0) + amt;
-        } else if (t.typ === 'wydatek') {
-          balances[t.konto] = (balances[t.konto] || 0) - amt;
-        } else if (t.typ === 'transfer') {
-          balances[t.konto] = (balances[t.konto] || 0) - amt;
-          balances[t.konto_docelowe] = (balances[t.konto_docelowe] || 0) + amt;
-        }
-      });
-      return balances;
-    }
-
-    function calculateJars() {
-      const totals = {};
-      jarsConfig.forEach(j => { totals[j.id] = 0; });
-
-      getMainTransactions().forEach(t => {
-        const amt = Number(t.kwota);
-        if (t.typ === 'wplyw') {
-          const selectedIds = Array.isArray(t.jars_selected) ? t.jars_selected : null;
-          jarsConfig.forEach(j => {
-            let active = false;
-            if (selectedIds) {
-              active = selectedIds.includes(j.id);
-            } else if (j.id === 'tax' && t.odloz_podatek) {
-              active = true;
-            } else if (j.id === 'stock' && t.odloz_towar) {
-              active = true;
-            }
-            if (active) {
-              totals[j.id] = (totals[j.id] || 0) + amt * (Number(j.pct || 0) / 100);
-            }
-          });
-        } else if (t.typ === 'wydatek') {
-          jarsConfig.forEach(j => {
-            if (j.deductCategory && t.kategoria === j.deductCategory) {
-              totals[j.id] = (totals[j.id] || 0) - amt;
-            }
-          });
-        }
-      });
-
-      const result = {};
-      jarsConfig.forEach(j => {
-        result[j.id] = Math.max(0, totals[j.id] || 0);
-      });
-      return result;
-    }
-
-    function renderAccounts() {
-      const balances = calculateAccountBalances();
-      const monthKey = currentMonthKey();
-      const grid = document.getElementById('accountsGrid');
-      grid.innerHTML = '';
-
-      let totalAll = 0;
-
-      ACCOUNTS.forEach(acc => {
-        const bal = balances[acc.id] || 0;
-        totalAll += bal;
-
-        const reserved = bills
-          .filter(b => b.konto === acc.id && b.oplacone_miesiac !== monthKey)
-          .reduce((sum, b) => sum + Number(b.kwota), 0);
-
-        const freeCash = bal - reserved;
-        const isActive = selectedAccount === acc.id;
-
-        const card = document.createElement('div');
-        card.onclick = () => setAccountFilter(isActive ? 'ALL' : acc.id);
-        card.className = `glass-card account-card rounded-2xl p-4 ${isActive ? 'active' : ''}`;
-
-        let reserveHtml = '';
-        if (reserved > 0) {
-          const isShort = freeCash < 0;
-          reserveHtml = `
-            <div class="mt-3 pt-2.5 border-t border-slate-800/90 text-xs space-y-1">
-              <div class="flex justify-between text-slate-400">
-                <span>Rezerwa na raty/opłaty:</span>
-                <span class="font-semibold text-amber-300">${formatPLN(reserved)}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-400">${isShort ? 'Brakuje do rat:' : 'Wolne do dyspozycji:'}</span>
-                <span class="font-bold ${isShort ? 'text-rose-400' : 'text-emerald-400'}">${formatPLN(Math.abs(freeCash))}</span>
-              </div>
-            </div>
-          `;
-        } else {
-          reserveHtml = `
-            <div class="mt-3 pt-2.5 border-t border-slate-800/90 text-xs flex justify-between text-slate-400">
-              <span>Pilne blokady:</span>
-              <span class="text-emerald-400 font-medium">Brak (100% wolne)</span>
-            </div>
-          `;
-        }
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
-              <span>${acc.icon}</span> ${escapeHtml(acc.name)}
-            </span>
-            ${isActive ? '<span class="text-[10px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-full font-bold">FILTR</span>' : ''}
-          </div>
-          <div class="text-2xl font-extrabold ${bal < 0 ? 'text-rose-400' : 'text-white'} tracking-tight">${formatPLN(bal)}</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(acc.subtitle)}</div>
-          ${reserveHtml}
-        `;
-        grid.appendChild(card);
-      });
-
-      document.getElementById('totalAllAccounts').textContent = formatPLN(totalAll);
-      document.getElementById('clearAccountFilterBtn').classList.toggle('hidden', selectedAccount === 'ALL');
-    }
-
-    function renderCreditCard() {
-      const { cardTxs, debt, availableLimit } = getCreditCardState();
-      const container = document.getElementById('creditCardContainer');
-      const pctAvail = creditLimit > 0 ? Math.max(0, Math.min(100, (availableLimit / creditLimit) * 100)) : 0;
-
-      const recentHtml = cardTxs.length === 0
-        ? `<div class="text-xs text-slate-400 py-2">Brak wpisów na karcie kredytowej. Dodaj + WPŁYW lub − WYDATEK i wybierz „Karta kredytowa”.</div>`
-        : `<div class="divide-y divide-violet-900/40 mt-2">` + cardTxs.slice(0, 6).map(t => {
-            const isOut = t.typ === 'wydatek';
-            const sign = isOut ? '−' : '+';
-            const color = isOut ? 'text-rose-300' : 'text-emerald-300';
-            const label = isOut ? 'Wzięte z karty' : 'Wpłata na kartę';
-            return `
-              <div class="py-2 flex items-center justify-between gap-2 text-xs">
-                <div class="min-w-0">
-                  <span class="text-violet-300/80 mr-1.5">${escapeHtml(t.data)}</span>
-                  <span class="font-semibold text-white">${escapeHtml(t.opis || label)}</span>
-                  <span class="text-[10px] text-violet-300/70 ml-1.5">(${label})</span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="font-extrabold ${color}">${sign}${formatPLN(t.kwota)}</span>
-                  <button onclick="editTransaction(${t.id})" class="text-[11px] bg-slate-900/80 hover:bg-slate-800 text-violet-200 px-2 py-0.5 rounded cursor-pointer">Edytuj</button>
-                  <button onclick="deleteTransaction(${t.id})" class="text-[11px] bg-slate-900/80 hover:bg-rose-950 text-rose-300 px-1.5 py-0.5 rounded cursor-pointer">✕</button>
-                </div>
-              </div>
-            `;
-          }).join('') + `</div>`;
-
-      container.innerHTML = `
-        <div class="credit-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-base font-bold text-white">💎 Karta kredytowa</span>
-                <span class="text-[11px] bg-violet-500/20 text-violet-200 border border-violet-500/30 px-2 py-0.5 rounded-full font-semibold">
-                  Limit: ${formatPLN(creditLimit)}
-                </span>
-              </div>
-              <p class="text-xs text-violet-200/75 mt-1">Wydatek pomniejsza dostępny limit • Wpłata na kartę go odbudowuje</p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-6">
-              <div>
-                <div class="text-[11px] uppercase tracking-wider text-violet-200/75">Dostępny limit</div>
-                <div class="text-2xl font-extrabold ${availableLimit < 0 ? 'text-rose-400' : 'text-violet-200'}">${formatPLN(availableLimit)}</div>
-              </div>
-              <div>
-                <div class="text-[11px] uppercase tracking-wider text-violet-200/75">Wykorzystane / Zadłużenie</div>
-                <div class="text-xl font-bold ${debt > 0 ? 'text-amber-300' : 'text-emerald-300'}">${formatPLN(debt)}</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="w-full bg-slate-950/80 h-2.5 rounded-full overflow-hidden mt-3.5 border border-violet-900/50">
-            <div class="bg-violet-400 h-full rounded-full transition-all" style="width: ${pctAvail}%"></div>
-          </div>
-
-          <div class="mt-3 pt-2 border-t border-violet-900/40">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-violet-200/80">Ostatnie ruchy na karcie kredytowej</div>
-            ${recentHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderBills() {
-      const list = document.getElementById('billsList');
-      list.innerHTML = '';
-
-      const today = new Date();
-      const currentDay = today.getDate();
-      const monthKey = currentMonthKey();
-
-      const sorted = [...bills].sort((a, b) => Number(a.dzien_miesiaca) - Number(b.dzien_miesiaca));
-
-      let totalMonth = 0;
-      let remainingMonth = 0;
-      let unpaidCount = 0;
-
-      if (sorted.length === 0) {
-        list.innerHTML = `<div class="text-center py-6 text-xs text-slate-500 border border-dashed border-slate-800 rounded-xl">Brak dodanych stałych terminów. Kliknij „+ Dodaj termin”, aby wpisać ratę lub rachunek.</div>`;
-      }
-
-      sorted.forEach(bill => {
-        const kwota = Number(bill.kwota);
-        const dzien = Number(bill.dzien_miesiaca);
-        totalMonth += kwota;
-        const isPaid = bill.oplacone_miesiac === monthKey;
-        if (!isPaid) {
-          remainingMonth += kwota;
-          unpaidCount++;
-        }
-
-        const diffDays = dzien - currentDay;
-        let badgeHtml = '';
-
-        if (isPaid) {
-          badgeHtml = `<span class="text-[11px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-semibold">✓ Opłacone w tym m-cu</span>`;
-        } else if (diffDays < 0) {
-          badgeHtml = `<span class="text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full font-bold">⚠️ Po terminie (${Math.abs(diffDays)} dni)</span>`;
-        } else if (diffDays === 0) {
-          badgeHtml = `<span class="text-[11px] bg-amber-500/25 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-bold">🔥 Termin DZISIAJ!</span>`;
-        } else if (diffDays <= 5) {
-          badgeHtml = `<span class="text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold">Za ${diffDays} dni (${dzien}-go)</span>`;
-        } else {
-          badgeHtml = `<span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">Dzień: ${dzien}-go (za ${diffDays} dni)</span>`;
-        }
-
-        const row = document.createElement('div');
-        row.className = `flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border ${isPaid ? 'bg-slate-900/40 border-slate-800/60 opacity-75' : 'bg-slate-900/90 border-slate-800'}`;
-
-        row.innerHTML = `
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-bold text-sm text-white">${escapeHtml(bill.nazwa)}</span>
-              ${badgeHtml}
-            </div>
-            <div class="text-xs text-slate-400">
-              Konto: <strong class="text-slate-300">${escapeHtml(bill.konto)}</strong> • Stały dzień miesiąca: <strong class="text-slate-300">${dzien}.</strong>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2.5 ml-auto">
-            <span class="font-extrabold text-base ${isPaid ? 'text-slate-400 line-through' : 'text-white'}">${formatPLN(kwota)}</span>
-            ${!isPaid ? `
-              <button onclick="payBillNow(${bill.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
-                ✓ Opłać teraz
-              </button>
-            ` : `
-              <button onclick="undoPayBill(${bill.id})" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs px-2.5 py-1.5 rounded-lg cursor-pointer" title="Cofnij opłacenie">
-                Cofnij
-              </button>
-            `}
-            <button onclick="openBillModal(${bill.id})" class="text-slate-400 hover:text-sky-400 text-xs px-2 py-1.5 rounded-lg bg-slate-800/70 cursor-pointer" title="Edytuj termin">✏️</button>
-            <button onclick="deleteBill(${bill.id})" class="text-slate-400 hover:text-rose-400 text-xs px-2 py-1.5 rounded-lg bg-slate-800/70 cursor-pointer" title="Usuń termin">🗑️</button>
-          </div>
-        `;
-        list.appendChild(row);
-      });
-
-      document.getElementById('unpaidBillsCount').textContent = `${unpaidCount} do opłacenia`;
-      document.getElementById('totalMonthlyBills').textContent = formatPLN(totalMonth);
-      document.getElementById('remainingMonthlyBills').textContent = formatPLN(remainingMonth);
-    }
-
-    function renderJars() {
-      const totals = calculateJars();
-      const list = document.getElementById('jarsList');
-      list.innerHTML = '';
-
-      const palette = [
-        { border: 'border-amber-500/25', label: 'text-amber-400', amount: 'text-amber-300', bar: 'bg-amber-400' },
-        { border: 'border-indigo-500/25', label: 'text-indigo-400', amount: 'text-indigo-300', bar: 'bg-indigo-400' },
-        { border: 'border-emerald-500/25', label: 'text-emerald-400', amount: 'text-emerald-300', bar: 'bg-emerald-400' },
-        { border: 'border-sky-500/25', label: 'text-sky-400', amount: 'text-sky-300', bar: 'bg-sky-400' }
-      ];
-
-      jarsConfig.forEach((jar, idx) => {
-        const pal = palette[idx % palette.length];
-        const amt = totals[jar.id] || 0;
-        const pctWidth = Math.min(100, (amt / 4000) * 100);
-
-        const el = document.createElement('div');
-        el.className = `bg-slate-900/90 border ${pal.border} rounded-xl p-3.5`;
-        el.innerHTML = `
-          <div class="flex justify-between items-start gap-2 mb-1">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider ${pal.label}">${escapeHtml(jar.name)} (${Number(jar.pct || 0)}%)</span>
-              <p class="text-[11px] text-slate-400">${escapeHtml(jar.desc || 'Celowa rezerwa z wpływów')}</p>
-            </div>
-            <span class="text-lg font-extrabold ${pal.amount} shrink-0">${formatPLN(amt)}</span>
-          </div>
-          <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden mt-2">
-            <div class="${pal.bar} h-full rounded-full transition-all" style="width: ${pctWidth}%"></div>
-          </div>
-        `;
-        list.appendChild(el);
-      });
-    }
-
-    function renderTransactionsAndStats() {
-      const dateFrom = document.getElementById('dateFrom').value;
-      const dateTo = document.getElementById('dateTo').value;
-      const typeFilter = document.getElementById('filterType').value;
-      const catFilter = document.getElementById('filterCategory').value;
-      const search = document.getElementById('searchInput').value.toLowerCase().trim();
-
-      const filtered = getMainTransactions().filter(t => {
-        if (selectedAccount !== 'ALL') {
-          const matchesAcc = t.konto === selectedAccount || (t.typ === 'transfer' && t.konto_docelowe === selectedAccount);
-          if (!matchesAcc) return false;
-        }
-        if (dateFrom && t.data < dateFrom) return false;
-        if (dateTo && t.data > dateTo) return false;
-        if (typeFilter !== 'ALL' && t.typ !== typeFilter) return false;
-        if (catFilter !== 'ALL' && t.kategoria !== catFilter) return false;
-        if (search && !(t.opis || '').toLowerCase().includes(search) && !(t.kategoria || '').toLowerCase().includes(search)) return false;
-        return true;
-      }).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
-
-      let periodIn = 0;
-      let periodOut = 0;
-
-      filtered.forEach(t => {
-        const amt = Number(t.kwota);
-        if (t.typ === 'wplyw') periodIn += amt;
-        if (t.typ === 'wydatek') periodOut += amt;
-      });
-
-      const net = periodIn - periodOut;
-      document.getElementById('periodIncome').textContent = formatPLN(periodIn);
-      document.getElementById('periodExpense').textContent = formatPLN(periodOut);
-      const balEl = document.getElementById('periodBalance');
-      balEl.textContent = (net >= 0 ? '+' : '') + formatPLN(net);
-      balEl.className = `text-xl font-extrabold mt-0.5 ${net >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
-
-      const tbody = document.getElementById('transactionsTableBody');
-      tbody.innerHTML = '';
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Brak operacji spełniających wybrane kryteria.</td></tr>`;
-        return;
-      }
-
-      filtered.forEach(t => {
-        const amt = Number(t.kwota);
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-800/40 transition';
-
-        let typeBadge = '';
-        let accountText = escapeHtml(t.konto);
-        let amountClass = '';
-        let amountPrefix = '';
-
-        if (t.typ === 'wplyw') {
-          typeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">+ WPŁYW</span>`;
-          amountClass = 'text-emerald-400 font-bold';
-          amountPrefix = '+';
-        } else if (t.typ === 'wydatek') {
-          typeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400">− WYDATEK</span>`;
-          amountClass = 'text-rose-400 font-bold';
-          amountPrefix = '−';
-        } else {
-          typeBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-400">⇄ TRANSFER</span>`;
-          accountText = `${escapeHtml(t.konto)} ➔ ${escapeHtml(t.konto_docelowe)}`;
-          amountClass = 'text-sky-300 font-bold';
-          amountPrefix = '';
-        }
-
-        tr.innerHTML = `
-          <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(t.data)}</td>
-          <td class="py-3 px-3 whitespace-nowrap">${typeBadge}</td>
-          <td class="py-3 px-3 text-xs font-semibold text-slate-200 whitespace-nowrap">${accountText}</td>
-          <td class="py-3 px-3 text-xs text-slate-400">${escapeHtml(t.kategoria || '—')}</td>
-          <td class="py-3 px-3 text-xs text-white font-medium">${escapeHtml(t.opis || '—')}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap ${amountClass}">${amountPrefix}${formatPLN(amt)}</td>
-          <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
-            <button onclick="editTransaction(${t.id})" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 px-2.5 py-1 rounded-lg transition cursor-pointer">Edytuj</button>
-            <button onclick="deleteTransaction(${t.id})" class="text-xs bg-slate-800 hover:bg-rose-900/60 text-rose-400 px-2 py-1 rounded-lg transition cursor-pointer">✕</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderAll() {
-      renderAccounts();
-      renderCreditCard();
-      renderBills();
-      renderJars();
-      renderTransactionsAndStats();
-    }
-
-    function setAccountFilter(accId) {
-      selectedAccount = accId;
-      renderAll();
-    }
-
-    function setDatePreset(preset) {
-      document.querySelectorAll('.date-preset-btn').forEach(b => {
-        b.classList.remove('bg-sky-600', 'text-white');
-        b.classList.add('bg-slate-800', 'text-slate-300');
-      });
-      const activeBtn = document.getElementById(`preset-${preset}`);
-      if (activeBtn) {
-        activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
-        activeBtn.classList.add('bg-sky-600', 'text-white');
-      }
-
-      const now = new Date();
-      const fromInput = document.getElementById('dateFrom');
-      const toInput = document.getElementById('dateTo');
-
-      if (preset === 'today') {
-        fromInput.value = todayStr();
-        toInput.value = todayStr();
-      } else if (preset === '7days') {
-        const d = new Date();
-        d.setDate(now.getDate() - 7);
-        fromInput.value = d.toISOString().split('T')[0];
-        toInput.value = todayStr();
-      } else if (preset === 'month') {
-        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-        fromInput.value = firstDay.toISOString().split('T')[0];
-        toInput.value = todayStr();
-      } else {
-        fromInput.value = '';
-        toInput.value = '';
-      }
-      renderAll();
-    }
-
-    function onCustomDateChange() {
-      document.querySelectorAll('.date-preset-btn').forEach(b => {
-        b.classList.remove('bg-sky-600', 'text-white');
-        b.classList.add('bg-slate-800', 'text-slate-300');
-      });
-      renderAll();
-    }
-
-    function buildJarCheckboxes(existingTx = null) {
-      const box = document.getElementById('txJarCheckboxes');
-      box.innerHTML = '';
-
-      jarsConfig.forEach(j => {
-        let checked = true;
-        if (existingTx) {
-          if (Array.isArray(existingTx.jars_selected)) {
-            checked = existingTx.jars_selected.includes(j.id);
-          } else if (j.id === 'tax') {
-            checked = !!existingTx.odloz_podatek;
-          } else if (j.id === 'stock') {
-            checked = !!existingTx.odloz_towar;
-          } else {
-            checked = false;
-          }
-        }
-
-        const label = document.createElement('label');
-        label.className = 'flex items-center gap-2.5 text-xs text-slate-300 cursor-pointer';
-        label.innerHTML = `
-          <input type="checkbox" data-jar-id="${escapeHtml(j.id)}" ${checked ? 'checked' : ''} class="jar-checkbox rounded text-amber-500 focus:ring-0">
-          <span>Odłóż wirtualnie <strong>${Number(j.pct || 0)}% na ${escapeHtml(j.name)}</strong></span>
-        `;
-        box.appendChild(label);
-      });
-    }
-
-    // --- MODAL TRANSAKCJI ---
-    function openModal(type, existingTx = null) {
-      const modal = document.getElementById('txModal');
-      document.getElementById('txType').value = type;
-      document.getElementById('txId').value = existingTx ? existingTx.id : '';
-
-      const titleEl = document.getElementById('txModalTitle');
-      const singleAcc = document.getElementById('singleAccountWrapper');
-      const transferAcc = document.getElementById('transferAccountWrapper');
-      const catWrap = document.getElementById('categoryWrapper');
-      const jarWrap = document.getElementById('jarOptionsWrapper');
-      const submitBtn = document.getElementById('txSubmitBtn');
-
-      if (type === 'wplyw') {
-        titleEl.textContent = existingTx ? 'Edytuj Wpływ' : '🟢 Dodaj Wpływ';
-        singleAcc.classList.remove('hidden');
-        transferAcc.classList.add('hidden');
-        catWrap.classList.remove('hidden');
-        jarWrap.classList.remove('hidden');
-        submitBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold cursor-pointer';
-      } else if (type === 'wydatek') {
-        titleEl.textContent = existingTx ? 'Edytuj Wydatek' : '🔴 Dodaj Wydatek';
-        singleAcc.classList.remove('hidden');
-        transferAcc.classList.add('hidden');
-        catWrap.classList.remove('hidden');
-        jarWrap.classList.add('hidden');
-        submitBtn.className = 'px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold cursor-pointer';
-      } else {
-        titleEl.textContent = existingTx ? 'Edytuj Transfer' : '🔄 Transfer między kontami';
-        singleAcc.classList.add('hidden');
-        transferAcc.classList.remove('hidden');
-        catWrap.classList.add('hidden');
-        jarWrap.classList.add('hidden');
-        submitBtn.className = 'px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold cursor-pointer';
-      }
-
-      buildJarCheckboxes(existingTx);
-
-      if (existingTx) {
-        document.getElementById('txAmount').value = existingTx.kwota;
-        document.getElementById('txDate').value = existingTx.data;
-        document.getElementById('txDesc').value = existingTx.opis || '';
-        if (type === 'transfer') {
-          document.getElementById('txFromAccount').value = existingTx.konto;
-          document.getElementById('txToAccount').value = existingTx.konto_docelowe;
-        } else {
-          document.getElementById('txAccount').value = existingTx.konto;
-          document.getElementById('txCategory').value = existingTx.kategoria || 'Sprzedaż Outlet';
-        }
-      } else {
-        document.getElementById('txAmount').value = '';
-        document.getElementById('txDate').value = todayStr();
-        document.getElementById('txDesc').value = '';
-        if (selectedAccount !== 'ALL') {
-          document.getElementById('txAccount').value = selectedAccount;
-        }
-        document.getElementById('txCategory').value = type === 'wplyw' ? 'Sprzedaż Outlet' : 'Towar do dalszej sprzedaży';
-      }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('txModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    async function saveTransaction(e) {
-      e.preventDefault();
-      const id = document.getElementById('txId').value;
-      const typ = document.getElementById('txType').value;
-      const kwota = parseFloat(document.getElementById('txAmount').value);
-      const data = document.getElementById('txDate').value;
-      const opis = document.getElementById('txDesc').value.trim();
-
-      let payload = { typ, kwota, data, opis };
-
-      if (typ === 'transfer') {
-        const konto = document.getElementById('txFromAccount').value;
-        const konto_docelowe = document.getElementById('txToAccount').value;
-        if (konto === konto_docelowe) {
-          alert('Wybierz dwa różne konta do transferu!');
-          return;
-        }
-        payload.konto = konto;
-        payload.konto_docelowe = konto_docelowe;
-        payload.kategoria = 'Transfer między kontami';
-        payload.odloz_podatek = false;
-        payload.odloz_towar = false;
-      } else {
-        const accVal = document.getElementById('txAccount').value;
-        payload.konto = accVal;
-        payload.konto_docelowe = null;
-        payload.kategoria = document.getElementById('txCategory').value;
-
-        if (typ === 'wplyw' && accVal !== CREDIT_CARD_NAME) {
-          const checkedIds = Array.from(document.querySelectorAll('.jar-checkbox:checked')).map(el => el.dataset.jarId);
-          payload.odloz_podatek = checkedIds.includes('tax');
-          payload.odloz_towar = checkedIds.includes('stock');
-        } else {
-          payload.odloz_podatek = false;
-          payload.odloz_towar = false;
-        }
-      }
-
-      const btn = document.getElementById('txSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Zapisywanie...';
-
-      let res;
-      if (id) {
-        res = await sb.from('finanse_transakcje').update(payload).eq('id', Number(id));
-      } else {
-        res = await sb.from('finanse_transakcje').insert([payload]);
-      }
-
-      btn.disabled = false;
-      btn.textContent = 'Zapisz operację';
-
-      if (res.error) {
-        alert('Błąd zapisu do Supabase: ' + res.error.message);
-        return;
-      }
-
-      closeModal();
-      await loadFromSupabase();
-    }
-
-    function editTransaction(id) {
-      const tx = transactions.find(t => t.id === id);
-      if (tx) openModal(tx.typ, tx);
-    }
-
-    async function deleteTransaction(id) {
-      if (!confirm('Czy na pewno usunąć ten wpis? Salda przeliczą się automatycznie.')) return;
-      const { error } = await sb.from('finanse_transakcje').delete().eq('id', id);
-      if (error) {
-        alert('Błąd usuwania: ' + error.message);
-        return;
-      }
-      await loadFromSupabase();
-    }
-
-    // --- TERMINY I STAŁE RATY ---
-    function openBillModal(id = null) {
-      const modal = document.getElementById('billModal');
-      if (id) {
-        const bill = bills.find(b => b.id === id);
-        document.getElementById('billModalTitle').textContent = 'Edytuj Stały Termin';
-        document.getElementById('billId').value = bill.id;
-        document.getElementById('billName').value = bill.nazwa;
-        document.getElementById('billDay').value = bill.dzien_miesiaca;
-        document.getElementById('billAmount').value = bill.kwota;
-        document.getElementById('billAccount').value = bill.konto;
-      } else {
-        document.getElementById('billModalTitle').textContent = 'Dodaj Stały Termin / Ratę';
-        document.getElementById('billId').value = '';
-        document.getElementById('billName').value = '';
-        document.getElementById('billDay').value = '';
-        document.getElementById('billAmount').value = '';
-        document.getElementById('billAccount').value = 'PKO Prywatne';
-      }
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeBillModal() {
-      const modal = document.getElementById('billModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    async function saveBill(e) {
-      e.preventDefault();
-      const id = document.getElementById('billId').value;
-      const payload = {
-        nazwa: document.getElementById('billName').value.trim(),
-        dzien_miesiaca: parseInt(document.getElementById('billDay').value, 10),
-        kwota: parseFloat(document.getElementById('billAmount').value),
-        konto: document.getElementById('billAccount').value
-      };
-
-      const btn = document.getElementById('billSubmitBtn');
-      btn.disabled = true;
-
-      let res;
-      if (id) {
-        res = await sb.from('finanse_terminy').update(payload).eq('id', Number(id));
-      } else {
-        res = await sb.from('finanse_terminy').insert([payload]);
-      }
-
-      btn.disabled = false;
-
-      if (res.error) {
-        alert('Błąd zapisu terminu: ' + res.error.message);
-        return;
-      }
-
-      closeBillModal();
-      await loadFromSupabase();
-    }
-
-    async function payBillNow(id) {
-      const bill = bills.find(b => b.id === id);
-      if (!bill) return;
-
-      const monthKey = currentMonthKey();
-      const [billRes, txRes] = await Promise.all([
-        sb.from('finanse_terminy').update({ oplacone_miesiac: monthKey }).eq('id', id),
-        sb.from('finanse_transakcje').insert([{
-          data: todayStr(),
-          typ: 'wydatek',
-          kwota: Number(bill.kwota),
-          konto: bill.konto,
-          kategoria: 'Raty / Kredyty',
-          opis: `Opłata stała: ${bill.nazwa}`
-        }])
-      ]);
-
-      if (billRes.error || txRes.error) {
-        alert('Błąd podczas księgowania opłaty.');
-        return;
-      }
-
-      await loadFromSupabase();
-    }
-
-    async function undoPayBill(id) {
-      const { error } = await sb.from('finanse_terminy').update({ oplacone_miesiac: null }).eq('id', id);
-      if (error) {
-        alert('Błąd cofania statusu: ' + error.message);
-        return;
-      }
-      await loadFromSupabase();
-    }
-
-    async function deleteBill(id) {
-      if (!confirm('Usunąć ten stały termin z listy?')) return;
-      const { error } = await sb.from('finanse_terminy').delete().eq('id', id);
-      if (error) {
-        alert('Błąd usuwania terminu: ' + error.message);
-        return;
-      }
-      await loadFromSupabase();
-    }
-
-    // --- LIMIT KARTY KREDYTOWEJ ---
-    function openCreditLimitModal() {
-      document.getElementById('creditLimitInput').value = creditLimit;
-      const modal = document.getElementById('creditLimitModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeCreditLimitModal() {
-      const modal = document.getElementById('creditLimitModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function saveCreditLimit(e) {
-      e.preventDefault();
-      const val = parseFloat(document.getElementById('creditLimitInput').value);
-      creditLimit = Number.isFinite(val) && val >= 0 ? val : 3500;
-      saveCreditLimitValue(creditLimit);
-      closeCreditLimitModal();
-      renderAll();
-    }
-
-    // --- EDYCJA SŁOIKÓW ---
-    function openJarsModal() {
-      const container = document.getElementById('jarsEditorRows');
-      container.innerHTML = '';
-      jarsConfig.forEach(j => addJarRow(j));
-      const modal = document.getElementById('jarsModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeJarsModal() {
-      const modal = document.getElementById('jarsModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function addJarRow(jar = null) {
-      const container = document.getElementById('jarsEditorRows');
-      const id = jar ? jar.id : 'jar_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-      const name = jar ? jar.name : '';
-      const pct = jar ? jar.pct : 10;
-      const desc = jar ? (jar.desc || '') : '';
-      const deductCategory = jar ? (jar.deductCategory || '') : '';
-
-      const row = document.createElement('div');
-      row.className = 'jar-edit-row bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2';
-      row.dataset.jarId = id;
-      row.dataset.deductCategory = deductCategory;
-      row.innerHTML = `
-        <div class="grid grid-cols-12 gap-2 items-center">
-          <input type="text" class="jar-name col-span-7 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" placeholder="Nazwa słoika" value="${escapeHtml(name)}">
-          <div class="col-span-3 flex items-center gap-1">
-            <input type="number" step="0.5" min="0" max="100" class="jar-pct w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold" value="${Number(pct)}">
-            <span class="text-xs text-slate-400">%</span>
-          </div>
-          <button type="button" onclick="this.closest('.jar-edit-row').remove()" class="col-span-2 bg-slate-900 hover:bg-rose-950 text-rose-400 text-xs py-1.5 rounded-lg cursor-pointer">✕</button>
-        </div>
-        <input type="text" class="jar-desc w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300" placeholder="Krótki opis (opcjonalnie)" value="${escapeHtml(desc)}">
-      `;
-      container.appendChild(row);
-    }
-
-    function saveJarsConfig() {
-      const rows = Array.from(document.querySelectorAll('.jar-edit-row'));
-      const nextList = [];
-
-      rows.forEach(r => {
-        const name = r.querySelector('.jar-name').value.trim();
-        const pct = parseFloat(r.querySelector('.jar-pct').value);
-        const desc = r.querySelector('.jar-desc').value.trim();
-        if (!name) return;
-        nextList.push({
-          id: r.dataset.jarId,
-          name,
-          pct: Number.isFinite(pct) && pct >= 0 ? pct : 0,
-          desc,
-          deductCategory: r.dataset.deductCategory || ''
-        });
-      });
-
-      if (nextList.length === 0) {
-        alert('Zostaw przynajmniej jeden słoik.');
-        return;
-      }
-
-      jarsConfig = nextList;
-      saveJarsConfigStorage(jarsConfig);
-      closeJarsModal();
-      renderAll();
-    }
-
-    // Start aplikacji
-    setDatePreset('month');
-    loadFromSupabase();
-  </script>
-</body>
-</html>
+<body>
+<header><div class="head"><div><div class="brand">Restart <span>Finanse</span></div><div class="sub">Centrum kontroli · 2.0</div></div><div class="row"><span id="status" class="status">Rozpocznij od logowania</span><button id="refresh" class="small quiet" hidden aria-label="Odśwież dane" onclick="refreshData(true)">↻</button><button id="logout" class="small quiet" hidden onclick="logout()">Wyloguj</button></div></div></header>
+<div id="demoBanner" class="demo" hidden>TRYB TESTOWY — przykładowe dane, bez połączenia z bazą. Zmiany nie zapisują się w chmurze.</div>
+<main class="layout">
+<section id="login" class="panel login"><h1>Logowanie</h1><p class="muted" style="margin:8px 0 18px">Twoje finanse są dostępne po zalogowaniu do konta Supabase.</p><form id="loginForm" class="fields"><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Hasło<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Zaloguj</button><div id="loginError" class="error" role="alert"></div></form><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button onclick="startDemo()">Otwórz wersję testową</button><p class="muted" style="font-size:12px;margin-top:8px">Zobacz funkcje bez podłączania własnej bazy.</p></section>
+<section id="app" hidden>
+<nav id="nav" class="nav" aria-label="Menu"></nav>
+<div class="toolbar"><button class="primary" onclick="editTx(null,'wplyw')">+ Wpływ</button><button onclick="editTx(null,'wydatek')">− Wydatek</button><button onclick="editTx(null,'transfer')">⇄ Transfer</button></div>
+<div id="view"></div>
+</section>
+</main>
+<div id="modal" class="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="row between"><h2 id="modalTitle"></h2><button class="quiet small" aria-label="Zamknij" onclick="closeModal()">✕</button></div><form id="modalForm"><div id="modalBody" class="fields"></div><div class="error" id="modalError" role="alert"></div><footer><button type="button" class="quiet" onclick="closeModal()">Anuluj</button><button id="modalSave" class="primary" type="submit">Zapisz</button></footer></form></div></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<script>
+const SUPABASE_URL = 'https://skwduylwrbmyptmoslme.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-Ulrf4pYcwZCJv-1V55qxw_24bnPRG-';
+const CARD='Karta kredytowa', COLORS=['#8ebeff','#57d6a5','#f4c778','#c4a4ff','#ff929a','#5ed0db'];
+const ACCOUNTS0=['Firmowe','PKO Prywatne','ZEN','Gotówka','Revolut','Nest'].map((name,i)=>({id:name,name,icon:['🏢','🏦','💳','💵','🌐','🌱'][i],color:COLORS[i],offset:0,verified:null,reserves:{},archived:false}));
+const CATS0=['Sprzedaż Outlet','Usługi / Zlecenia','Towar do dalszej sprzedaży','Raty / Kredyty','Podatki / ZUS','Paliwo / Auto','Życie / Dom / Rachunki','Allegro – prowizje','Przesyłki / kurier','Inne'];
+const JARS0=[{id:'tax',name:'Rezerwa Podatki / ZUS',pct:12,deductCategory:'Podatki / ZUS'},{id:'stock',name:'Budżet na Towar',pct:30,deductCategory:'Towar do dalszej sprzedaży'}];
+const $=id=>document.getElementById(id), clone=x=>JSON.parse(JSON.stringify(x));
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cents=x=>Math.round((Number(x)||0)*100), money=x=>new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'}).format(x/100);
+const num=x=>(x/100).toFixed(2), sum=a=>a.reduce((s,n)=>s+n,0), uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>iso(new Date()), month=()=>today().slice(0,7);
+const monthAdd=(m,n)=>{let [y,mo]=m.split('-').map(Number);return iso(new Date(y,mo-1+n,1)).slice(0,7)};
+const dueDate=(m,d)=>{let [y,mo]=m.split('-').map(Number);return m+'-'+String(Math.min(Math.max(1,Number(d)||1),new Date(y,mo,0).getDate())).padStart(2,'0')};
+const monthsBetween=(a,b)=>{let r=[];if(!/^\d{4}-\d{2}$/.test(a)||!/^\d{4}-\d{2}$/.test(b))return r;for(let m=a;m<=b&&r.length<1200;m=monthAdd(m,1))r.push(m);return r};
+const color=(n)=>n<0?'red':n>0?'green':'muted', tone=c=>COLORS.includes(c)?c:COLORS[0];
+let S=null, rev=0, owner=null, demo=false, busy=false, loading=false, tab='home', billMonth=month(), accountMonth=month(), archiveView=false, txPage=0;
+let filter={from:month()+'-01',to:today(),account:'ALL',type:'ALL',cat:'ALL',q:''}, preset='month';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'restart-finanse-v2-auth'}})}catch(e){}
+const tabs=[['home','◫','Pulpit'],['accounts','▤','Konta'],['bills','◷','Terminy'],['history','↕','Historia'],['more','☰','Więcej']];
+function status(s){$('status').textContent=s}
+let toastTimer;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4500)}
+function err(e){return e?.message||String(e)}
+function requireState(){if(!S||S.needsInit)throw Error('Najpierw zakończ import danych.')}
+function localPrefs(){let credit=3500,jars=clone(JARS0),found=false;try{const c=localStorage.getItem('finanse_credit_limit_v1'),j=localStorage.getItem('finanse_jars_config_v1');if(c!==null&&Number.isFinite(+c)&&+c>=0){credit=+c;found=true}if(j){const list=JSON.parse(j);if(Array.isArray(list)&&list.length){jars=list.filter(x=>x&&x.id&&x.name);found=true}}}catch{}return{credit,jars,found}}
+function normalize(raw,prefs=localPrefs()){
+ let tx=(raw.transactions||[]).map(t=>({...t,id:String(t.id)}));
+ let bills=(raw.bills||[]).map(b=>({...b,id:String(b.id),kind:'monthly',start:month(),end:'',archived:false,legacyPaid:b.oplacone_miesiac||null}));
+ let account=clone(ACCOUNTS0), names=new Set([...tx.flatMap(t=>[t.konto,t.konto_docelowe]),...bills.map(b=>b.konto)].filter(x=>x&&x!==CARD));
+ for(const name of names)if(!account.some(a=>a.id===name))account.push({id:name,name,icon:'🏦',color:COLORS[0],offset:0,verified:null,reserves:{},archived:false});
+ let jars=prefs.jars.map(j=>({...j,id:String(j.id),pct:Math.min(100,Math.max(0,+j.pct||0)),target:0,auto:false,manual:0,archived:false}));
+ // Freeze estimated historic jar allocations using the old settings available at import.
+ for(const t of tx)t.jarAlloc=makeAlloc(t,jars,Array.isArray(t.jars_selected)?t.jars_selected.map(String):[...(t.odloz_podatek?['tax']:[]),...(t.odloz_towar?['stock']:[])]);
+ let categories=[...new Set([...CATS0,...tx.map(t=>t.kategoria).filter(x=>x&&x!=='Transfer między kontami')])].map(name=>({name,archived:false}));
+ return{schema:2,transactions:tx,bills,accounts:account,jars,categories,credit:{limit:cents(prefs.credit),offset:0,verified:null,due:'',minimum:0},migration:{date:today(),prefsFound:prefs.found},jarLog:[]};
+}
+function makeAlloc(t,jars,selected){let alloc={};for(const j of jars){if(t.typ==='wplyw'&&t.konto!==CARD&&selected.includes(j.id))alloc[j.id]=Math.round(cents(t.kwota)*j.pct/100);else if(t.typ==='wydatek'&&t.konto!==CARD&&j.deductCategory&&t.kategoria===j.deductCategory)alloc[j.id]=-cents(t.kwota)}return alloc}
+function ledger(id){return sum(S.transactions.filter(t=>t.data<=today()).map(t=>delta(t,id)))}
+function delta(t,id){let a=cents(t.kwota);if(t.typ==='transfer')return (t.konto_docelowe===id?a:0)-(t.konto===id?a:0);if(t.konto!==id)return 0;return t.typ==='wplyw'?a:t.typ==='wydatek'?-a:0}
+function balance(a){return (a.offset||0)+ledger(a.id)}
+function cardBalance(){return (S.credit.offset||0)+ledger(CARD)}
+function jarBalance(j){return (j.manual||0)+sum(S.transactions.filter(t=>t.data<=today()).map(t=>t.jarAlloc?.[j.id]||0))}
+function nameOf(id){return id===CARD?CARD:S.accounts.find(a=>a.id===id)?.name||id||'—'}
+function billDue(b,m){if(b.legacyPaid===m)return dueDate(m,b.dzien_miesiaca);return b.kind==='once'?(b.date?.slice(0,7)===m?b.date:null):(m>=b.start&&(!b.end||m<=b.end)?dueDate(m,b.dzien_miesiaca):null)}
+function paidTx(b,m){return S.transactions.filter(t=>String(t.billId)===String(b.id)&&t.billMonth===m)}
+function billState(b,m){let date=billDue(b,m),planned=cents(b.kwota),payments=paidTx(b,m),legacy=b.legacyPaid===m,paid=legacy?planned:sum(payments.map(t=>cents(t.kwota)));return{b,m,date,planned,paid,remaining:Math.max(0,planned-paid),legacy,payments}}
+function occurrences(m,includeOverdue=false){let result=[];for(const b of S.bills.filter(b=>!b.archived)){let list=includeOverdue?(b.kind==='once'?[b.date.slice(0,7)]:monthsBetween(b.start,m)):[m];if(b.legacyPaid===m&&!list.includes(m))list.push(m);for(const k of list){let o=billState(b,k);if(o.date&&k<=m&&(k===m||o.remaining>0))result.push(o)}}return result.sort((a,b)=>a.date.localeCompare(b.date))}
+function reserve(a,m){let setting=a.reserves?.[m];return setting?.mode==='manual'?setting.amount:sum(occurrences(m,true).filter(o=>o.b.konto===a.id).map(o=>o.remaining))}
+function cashStats(){let active=S.accounts.filter(a=>!a.archived),total=sum(active.map(balance)),reserved=sum(active.map(a=>reserve(a,accountMonth))),unverified=active.some(a=>!a.verified);return{total,reserved,free:total-reserved,unverified}}
+function flow(t){if(t.typ==='transfer')return{income:0,expense:0};if(t.konto===CARD&&t.typ==='wplyw')return{income:0,expense:0};return{income:t.typ==='wplyw'?cents(t.kwota):0,expense:t.typ==='wydatek'?cents(t.kwota):0}}
+function totals(tx){return tx.reduce((a,t)=>{let f=flow(t);return{income:a.income+f.income,expense:a.expense+f.expense}}, {income:0,expense:0})}
+function filtered(){return S.transactions.filter(t=>(!filter.from||t.data>=filter.from)&&(!filter.to||t.data<=filter.to)&&(filter.account==='ALL'||[t.konto,t.konto_docelowe].includes(filter.account))&&(filter.type==='ALL'||t.typ===filter.type)&&(filter.cat==='ALL'||t.kategoria===filter.cat)&&(!filter.q||[t.opis,t.kategoria,nameOf(t.konto),nameOf(t.konto_docelowe)].join(' ').toLowerCase().includes(filter.q.toLowerCase()))).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.id).localeCompare(String(a.id)))}
+function metric(label,value,cls='',sub=''){return '<div class="metric"><div class="muted">'+esc(label)+'</div><div class="value '+cls+'">'+value+'</div>'+(sub?'<div class="muted">'+esc(sub)+'</div>':'')+'</div>'}
+function line(name,value,cls=''){return '<div class="line"><span>'+esc(name)+'</span><b class="'+cls+'">'+value+'</b></div>'}
+function btn(label,fn,cls='small'){return '<button type="button" class="'+cls+'" onclick="'+esc(fn)+'">'+esc(label)+'</button>'}
+const q=x=>JSON.stringify(String(x)), action=(func,...args)=>func+'('+args.map(q).join(',')+')';
+function options(items,selected){return items.map(([id,n])=>'<option value="'+esc(id)+'" '+(String(id)===String(selected)?'selected':'')+'>'+esc(n)+'</option>').join('')}
+function accountsOpts(selected='',card=true,all=false){return options([...(all?[['ALL','Wszystkie konta']]:[]),...S.accounts.filter(a=>!a.archived||a.id===selected||all).map(a=>[a.id,a.name+(a.archived?' (archiwum)':'')]),...(card?[[CARD,CARD]]:[])],selected)}
+function categoriesOpts(selected='',all=false){return options([...(all?[['ALL','Wszystkie kategorie']]:[]),...S.categories.filter(c=>!c.archived||c.name===selected||all).map(c=>[c.name,c.name]),...(selected&&!['ALL',...S.categories.map(c=>c.name)].includes(selected)?[[selected,selected]]:[])],selected)}
+function field(label,id,attrs='',value='',span=false){return '<label class="'+(span?'span':'')+'">'+esc(label)+'<input id="'+id+'" '+attrs+' value="'+esc(value)+'"></label>'}
+function selectField(label,id,opts,span=false){return '<label class="'+(span?'span':'')+'">'+esc(label)+'<select id="'+id+'">'+opts+'</select></label>'}
+function note(s){return '<p class="muted span" style="font-size:13px">'+esc(s)+'</p>'}
+function empty(s){return '<div class="empty">'+esc(s)+'</div>'}
+function openModal(title,body,save,label='Zapisz'){if(busy)return;$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalError').textContent='';$('modalSave').textContent=label;$('modal').hidden=false;$('modalForm').onsubmit=async e=>{e.preventDefault();if(busy)return;try{await save();closeModal()}catch(e){$('modalError').textContent=err(e)}};setTimeout(()=>$('modalBody').querySelector('input,select')?.focus(),50)}
+function closeModal(){if(!busy)$('modal').hidden=true}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function val(id){return $(id).value.trim()}
+function amount(id){const x=Number(val(id));if(!Number.isFinite(x)||val(id)==='')throw Error('Wpisz poprawną kwotę.');return cents(x)}
+function fieldMoney(label,id,v='',min='0'){return field(label,id,'type="number" step="0.01" '+(min!==null?'min="'+min+'" ':'')+'required',v)}
+function positive(id){let n=amount(id);if(n<=0)throw Error('Kwota musi być większa od zera.');return n}
+function setView(t){if(!S||S.needsInit)return;tab=t;render();window.scrollTo(0,0)}
+function render(){if(!S)return;document.querySelector('#app > .toolbar').hidden=!!S.needsInit;if(S.needsInit){renderInit();return}$('nav').innerHTML=tabs.map(([id,ico,label])=>'<button class="'+(tab===id?'active':'')+'" onclick="'+esc(action('setView',id))+'"><span class="ico">'+ico+'</span> '+label+'</button>').join('');
+ $('view').innerHTML=({home:renderHome,accounts:renderAccounts,bills:renderBills,history:renderHistory,more:renderMore}[tab])();
+}
+function renderInit(){let p=localPrefs();$('nav').innerHTML='';$('view').innerHTML='<div class="panel"><h1>Przeniesienie danych</h1><p style="margin:10px 0">W bazie przygotowano '+(S.transactions||[]).length+' transakcji i '+(S.bills||[]).length+' terminów.</p><div class="warning">'+(p.found?'Odnaleziono ustawienia słoików lub limit karty zapisane w przeglądarce.':'Nie znaleziono ustawień z poprzedniej przeglądarki. Użyjemy ustawień domyślnych (limit 3500 zł, słoiki 12% i 30%). Możesz je skorygować po imporcie.')+' Historyczne odkładanie do słoików zostanie oszacowane na podstawie tych ustawień. Salda kont wymagają uzgodnienia z bankiem. Stare terminy bez oznaczenia zapłaty zaczynają się od miesiąca migracji.</div>'+btn('Zatwierdź import i uruchom V2','initialize()','primary')+'</div>'}
+function initialize(){let p=localPrefs();openModal('Potwierdź ustawienia do importu',fieldMoney('Dotychczasowy limit karty','importLimit',String(p.credit))+p.jars.map((j,i)=>field('Dotychczasowy procent: '+j.name,'ip'+i,'type="number" min="0" max="100" step="0.1" required',j.pct??0,true)).join('')+note('Sprawdź wartości przed zapisaniem. Jeżeli w starej wersji były inne ustawienia lub dodatkowe słoiki, najpierw otwórz V2 w tej samej przeglądarce i pod tym samym adresem witryny, na której były zapisane. Historyczne stawki, których nie zapisano w bazie, nie są możliwe do odtworzenia.'),async()=>{p.credit=amount('importLimit')/100;p.jars=p.jars.map((j,i)=>({...j,pct:Number(val('ip'+i))}));await persist(normalize(S,p));toast('Import ukończony. Ustaw rzeczywiste salda kont.')},'Przenieś dane')}
+async function persist(next){if(busy||loading)throw Error('Trwa synchronizacja. Spróbuj ponownie za chwilę.');busy=true;$('modalSave').disabled=true;try{
+ if(demo){S=next;rev++;render();status('Tryb testowy');return}
+ if(!sb||!owner)throw Error('Brak sesji. Zaloguj się ponownie.');
+ status('Zapisywanie…');
+ let r=await sb.from('finanse_v2_state').update({state:next,revision:rev+1,updated_at:new Date().toISOString()}).eq('owner_id',owner).eq('revision',rev).select('revision,state').maybeSingle();
+ if(r.error)throw Error(r.error.message);if(!r.data)throw Error('Dane zostały zmienione na innym urządzeniu. Anuluj formularz, odśwież i spróbuj ponownie. Nie nadpisano zmian.');
+ S=r.data.state;rev=Number(r.data.revision);status('Zapisano w chmurze · '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}));render();
+ }catch(e){status('Nie zapisano — sprawdź połączenie');throw e}finally{busy=false;$('modalSave').disabled=false}}
+async function change(mutator){requireState();let next=clone(S);mutator(next);await persist(next)}
+async function refreshData(manual=false){if(demo||!owner||busy||loading||!$('modal').hidden)return;loading=true;let requestedOwner=owner;try{let r=await sb.from('finanse_v2_state').select('revision,state').eq('owner_id',requestedOwner).maybeSingle();if(owner!==requestedOwner||demo||busy||!$('modal').hidden)return;if(r.error)throw Error(r.error.message);if(!r.data)throw Error('Brak migracji V2 dla tego użytkownika. Uruchom plik SQL w projekcie finansowym.');if(!S||Number(r.data.revision)!==rev||manual){S=r.data.state;rev=Number(r.data.revision);showApp();render()}status('Online · '+new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}));}catch(e){status('Błąd odczytu');if(manual||!S){$('loginError').textContent=err(e);if(!S){$('login').hidden=false;$('app').hidden=true;}else toast(err(e))}}finally{loading=false}}
+function showApp(){$('login').hidden=true;$('app').hidden=false;$('logout').hidden=false;$('refresh').hidden=demo;$('demoBanner').hidden=!demo}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginError').textContent='';if(!sb){$('loginError').textContent='Nie można połączyć się z biblioteką Supabase. Sprawdź internet.';return}const button=e.target.querySelector('button');button.disabled=true;try{let r=await sb.auth.signInWithPassword({email:val('email'),password:$('password').value});if(r.error)throw Error(r.error.message);owner=r.data.user.id;demo=false;S=null;$('password').value='';await refreshData(true)}catch(e){$('loginError').textContent=err(e)}finally{button.disabled=false}};
+async function logout(){if(busy)return;if(!demo&&sb){let r=await sb.auth.signOut({scope:'local'});if(r.error){toast(err(r.error));return}}S=null;owner=null;demo=false;closeModal();$('app').hidden=true;$('login').hidden=false;$('logout').hidden=true;$('refresh').hidden=true;$('demoBanner').hidden=true;status('Wylogowano')}
+function startDemo(){demo=true;owner=null;rev=0;tab='home';accountMonth=billMonth=month();let t=today(),m=month();
+ S=normalize({transactions:[{id:'d1',typ:'wplyw',kwota:480,data:t,konto:'Firmowe',kategoria:'Sprzedaż Outlet',opis:'Przykład sprzedaży',odloz_towar:true},{id:'d2',typ:'wydatek',kwota:120,data:t,konto:'Firmowe',kategoria:'Przesyłki / kurier',opis:'Przykładowa przesyłka'},{id:'d3',typ:'transfer',kwota:200,data:t,konto:'Firmowe',konto_docelowe:CARD,kategoria:'Transfer między kontami',opis:'Przykład spłaty karty'},{id:'d4',typ:'wydatek',kwota:500,data:t,konto:CARD,kategoria:'Towar do dalszej sprzedaży',opis:'Przykładowy zakup kartą'}],bills:[{id:'b1',nazwa:'Przykładowa rata',kwota:250,konto:'Firmowe',dzien_miesiaca:15},{id:'b2',nazwa:'Przykładowy abonament',kwota:49,konto:'Revolut',dzien_miesiaca:28}]},{credit:3500,jars:clone(JARS0),found:false});
+ for(const a of S.accounts){a.offset= (a.id==='Firmowe'?123400:a.id==='Revolut'?50000:0)-ledger(a.id);a.verified=t}S.credit.offset=-60000-cardBalance();S.credit.verified=t;showApp();status('Tryb testowy');render()}
+setInterval(()=>{if(!document.hidden)refreshData()},15000);window.addEventListener('focus',()=>refreshData());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshData()});
+(async()=>{if(!sb)return;try{let r=await sb.auth.getSession();if(r.data.session){owner=r.data.session.user.id;await refreshData(true)}}catch{}})();
+function renderHome(){let c=cashStats(), ts=totals(S.transactions.filter(t=>t.data>=month()+'-01'&&t.data<=today())), upcoming=occurrences(month(),true).filter(o=>o.remaining>0).slice(0,5);
+ return '<h1>Pulpit</h1><p class="muted">Stan środków i bieżące rozliczenia</p><div class="summary grid">'+metric('Środki na kontach',money(c.total),color(c.total),c.unverified?'Część sald nieuzgodniona':'Według zapisanych sald')+metric('Rezerwa · '+accountMonth,money(c.reserved),'amber','Nie jest wydatkiem')+metric('Wolne po rezerwach',money(c.free),color(c.free),'Bez limitu karty')+metric('Dług karty kredytowej',money(Math.max(0,-cardBalance())),'amber','Osobno od środków')+'</div>'+
+ (c.unverified?'<div class="warning">Ustaw rzeczywiste salda wszystkich kont. Do tego czasu wyświetlane kwoty są tylko wynikiem zarejestrowanych operacji. '+btn('Ustaw salda',"setView('accounts')")+'</div>':'')+
+ '<div class="row between section-title"><h2 style="margin:0">Przepływy w tym miesiącu</h2>'+btn('Zobacz statystyki',"setView('history')")+'</div><div class="grid">'+metric('Wpływy',money(ts.income),'green')+metric('Wydatki',money(ts.expense),'red')+metric('Bilans przepływów',money(ts.income-ts.expense),color(ts.income-ts.expense))+'</div><div class="row between section-title"><h2 style="margin:0">Do opłacenia</h2>'+btn('Wszystkie terminy',"setView('bills')")+'</div><div class="list">'+(upcoming.length?upcoming.map(billRow).join(''):empty('Brak zaległych i bieżących opłat.'))+'</div><div class="row between section-title"><h2 style="margin:0">Ostatnie operacje</h2>'+btn('Historia',"setView('history')")+'</div><div class="list">'+(S.transactions.length?[...S.transactions].sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.id).localeCompare(String(a.id))).slice(0,5).map(txRow).join(''):empty('Brak operacji.'))+'</div>'}
+function renderAccounts(){let c=cashStats(),list=S.accounts.filter(a=>archiveView||!a.archived);return '<div class="row between"><h1>Konta i rezerwy</h1>'+btn('+ Dodaj konto','editAccount()','primary')+'</div><div class="summary grid">'+metric('Saldo aktywnych kont',money(c.total),color(c.total))+metric('Rezerwa łącznie',money(c.reserved),'amber')+metric('Wolne środki',money(c.free),color(c.free))+metric('Karta · zadłużenie',money(Math.max(0,-cardBalance())),'amber')+'</div><div class="row between" style="margin-bottom:12px"><label>Rezerwy za miesiąc<input type="month" value="'+accountMonth+'" onchange="accountMonth=this.value||month();render()"></label><label class="check"><input type="checkbox" '+(archiveView?'checked':'')+' onchange="archiveView=this.checked;render()"> Pokaż archiwalne</label></div><div class="grid">'+(list.length?list.map(accountCard).join(''):empty('Dodaj konto.'))+'</div><h2>Karta kredytowa</h2>'+cardPanel()+'<p class="muted" style="margin-top:12px;font-size:13px">Saldo jest obliczane z zapisanych operacji i ręcznej korekty. Aplikacja nie pobiera salda z banku. Słoiki mają odrębne podsumowanie, aby nie odejmować tej samej rezerwy dwa razy.</p>'}
+function accountCard(a){let b=balance(a),r=reserve(a,accountMonth),f=b-r,manual=a.reserves?.[accountMonth]?.mode==='manual';return '<div class="panel account" style="--accent:'+tone(a.color)+'"><div class="row between"><span class="card-title">'+esc(a.icon||'🏦')+' '+esc(a.name)+'</span>'+btn('Edytuj',action('editAccount',a.id))+'</div><div class="value '+color(b)+'">'+money(b)+'</div><div class="muted" style="font-size:12px">'+(a.archived?'Archiwalne · ': '')+(a.verified?'Uzgodniono '+esc(a.verified):'Saldo nieuzgodnione')+'</div><div class="lines">'+line('Rezerwa · '+(manual?'ręczna':'automatyczna'),money(r),'amber')+line(f<0?'Brakuje do rezerwy':'Wolne po rezerwie',money(Math.abs(f)),f<0?'red':'green')+'</div><div class="row">'+btn('Ustaw saldo',action('setBalance',a.id),'small primary')+btn('Rezerwa',action('editReserve',a.id))+btn('Historia',action('accountHistory',a.id))+'</div></div>'}
+function accountHistory(id){filter={...filter,account:id,q:'',type:'ALL',cat:'ALL'};applyPreset('all',false);setView('history')}
+function editAccount(id){let a=S.accounts.find(a=>a.id===id);openModal(a?'Edytuj konto':'Nowe konto',field('Nazwa','aName','required maxlength="60"',a?.name||'',true)+selectField('Ikona','aIcon',options(['🏦','🏢','💳','💵','🌐','🌱','💰','🪙'].map(v=>[v,v]),a?.icon||'🏦'))+selectField('Kolor','aColor',options(COLORS.map((v,i)=>[v,['Niebieski','Zielony','Złoty','Fioletowy','Różowy','Turkusowy'][i]]),a?.color||COLORS[0]))+
+ (a?field('Kolejność (1 = pierwsze)','aOrder','type="number" min="1" max="'+S.accounts.length+'" required',S.accounts.indexOf(a)+1)+ '<label class="check"><input type="checkbox" id="aArch" '+(a.archived?'checked':'')+'> Archiwizuj konto</label>'+note('Archiwum zachowuje wszystkie wpisy; konto przestanie wchodzić do sumy aktywnych kont. Najpierw przenieś lub uzgodnij pozostałe środki.') :fieldMoney('Rzeczywiste saldo','aInit','0',null)+note('Saldo początkowe nie jest przychodem.')),async()=>{let name=val('aName');if(!name||name.toLowerCase()===CARD.toLowerCase()||S.accounts.some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))throw Error('Wybierz inną, niepowtarzalną nazwę.');let icon=val('aIcon'),c=val('aColor');await change(n=>{if(a){let i=n.accounts.findIndex(x=>x.id===id),obj=n.accounts[i];let archived=$('aArch').checked;if(archived&&!a.archived&&(balance(a)!==0||n.bills.some(b=>!b.archived&&b.konto===id)))throw Error('Przed archiwizacją konto musi mieć saldo 0 i żadnych aktywnych terminów.');Object.assign(obj,{name,icon,color:c,archived});n.accounts.splice(i,1);n.accounts.splice(Number(val('aOrder'))-1,0,obj)}else n.accounts.push({id:uid(),name,icon,color:c,offset:amount('aInit'),verified:today(),reserves:{},archived:false})})})}
+function setBalance(id){let a=S.accounts.find(a=>a.id===id);if(!a)return;openModal('Uzgodnij saldo · '+a.name,fieldMoney('Rzeczywiste saldo w banku (PLN)','balanceNow',num(balance(a)),null)+note('Wpisz dzisiejsze saldo, obejmujące wszystkie operacje już zarejestrowane w aplikacji. Korekta nie zmienia historii ani statystyk; kolejne wpisy i korekty transakcji zmienią saldo.'),async()=>{let v=amount('balanceNow'),offset=v-ledger(id);await change(n=>Object.assign(n.accounts.find(x=>x.id===id),{offset,verified:today()}));toast('Saldo uzgodnione')})}
+function editReserve(id){let a=S.accounts.find(a=>a.id===id),m=accountMonth;openModal('Rezerwa · '+a.name,field('Miesiąc','resMonth','type="month" required',m)+selectField('Sposób rozliczenia','resMode',options([['auto','Automatycznie z terminów'],['manual','Ręczna kwota']],a.reserves?.[m]?.mode||'auto'))+fieldMoney('Rezerwa ręczna (PLN)','resAmount',num(a.reserves?.[m]?.amount??reserve(a,m)))+note('Tryb ręczny zastępuje rezerwę z terminów; nie dodajemy tych kwot do siebie. Ręczna rezerwa jest stała do kolejnej edycji. Automatyczna uwzględnia nieopłacone terminy i zaległości.'),async()=>{let m=val('resMonth'),mode=val('resMode'),r=amount('resAmount');if(r<0)throw Error('Rezerwa nie może być ujemna.');await change(n=>{let a=n.accounts.find(x=>x.id===id);a.reserves??={};a.reserves[m]={mode,amount:r}});accountMonth=m;render()});
+ $('resMonth').onchange=()=>{let m=val('resMonth');$('resMode').value=a.reserves?.[m]?.mode||'auto';$('resAmount').value=num(a.reserves?.[m]?.amount??reserve(a,m))}}
+function cardPanel(){let c=S.credit,bal=cardBalance(),debt=Math.max(0,-bal),avail=c.limit+bal,pct=c.limit?Math.min(100,Math.max(0,100*debt/c.limit)):0;return '<div class="panel account" style="--accent:#c4a4ff"><div class="row between"><div><h3>💳 Karta kredytowa</h3><span class="muted">'+(c.verified?'Uzgodniono '+esc(c.verified):'Saldo karty nieuzgodnione')+'</span></div>'+btn('Ustawienia','editCard()')+'</div><div class="grid" style="margin-top:12px">'+metric('Wykorzystany limit',money(debt),'amber')+metric('Dostępny limit',money(avail),color(avail))+metric('Limit karty',money(c.limit),'blue')+'</div><div class="progress"><i style="width:'+pct+'%;background:#c4a4ff"></i></div><div class="lines">'+line('Minimalna płatność',money(c.minimum||0))+line('Termin spłaty',esc(c.due||'Nie ustawiono'))+(bal>0?line('Nadpłata',money(bal),'green'):'')+'</div><div class="row">'+btn('Spłać z konta',"editTx(null,'transfer',null,'"+CARD+"')",'primary small')+btn('Zakup kartą',"editTx(null,'wydatek','"+CARD+"')")+btn('Historia karty',action('accountHistory',CARD))+'</div></div>'}
+function editCard(){let c=S.credit;openModal('Ustawienia karty',fieldMoney('Limit karty','ccLimit',num(c.limit))+fieldMoney('Obecne zadłużenie (ujemne = nadpłata)','ccDebt',num(-cardBalance()),null)+field('Termin płatności','ccDue','type="date"',c.due)+fieldMoney('Minimalna płatność','ccMin',num(c.minimum||0))+note('Wpisanie rzeczywistego długu nie tworzy wydatku. Spłata z własnego konta jest transferem, a nie kolejnym kosztem.'),async()=>{let l=amount('ccLimit'),d=amount('ccDebt'),m=amount('ccMin');if(l<0||m<0)throw Error('Limit i minimum muszą być nieujemne.');await change(n=>n.credit={limit:l,offset:-d-ledger(CARD),verified:today(),due:val('ccDue'),minimum:m})})}
+function editTx(id,type='wplyw',acc=null,dest=null){let t=S.transactions.find(x=>x.id===id);if(t){if(t.billId){toast('To płatność powiązana z terminem. Cofnij ją w zakładce Terminy i zaksięguj ponownie.');return}type=t.typ}
+ let a=t?.konto||acc||((filter.account!=='ALL'&&tab==='history')?filter.account:S.accounts.find(a=>!a.archived)?.id)||CARD;
+ let b=t?.konto_docelowe||dest||S.accounts.find(x=>!x.archived&&x.id!==a)?.id||CARD;
+ let jarChecks=S.jars.filter(j=>!j.archived||t?.jarAlloc?.[j.id]>0);
+ let body=fieldMoney('Kwota (PLN)','tAmount',t?String(t.kwota):'','0.01')+field('Data operacji','tDate','type="date" required max="'+today()+'"',t?.data||today())+
+ selectField(type==='transfer'?'Z konta':'Konto','tAccount',accountsOpts(a),type!=='transfer')+
+ (type==='transfer'?selectField('Na konto','tDest',accountsOpts(b)):selectField('Kategoria','tCat',categoriesOpts(t?.kategoria||(type==='wplyw'?'Sprzedaż Outlet':'Towar do dalszej sprzedaży')),true))+
+ field('Opis (opcjonalnie)','tDesc','maxlength="300"',t?.opis||'',true);
+ if(type==='wplyw')body+='<div class="span" id="txJars"><div class="muted" style="margin-bottom:4px">Odłóż wirtualnie do słoików</div>'+jarChecks.map((j,i)=>'<label class="check"><input type="checkbox" id="jc'+i+'" '+((t?!!(t.jarAlloc?.[j.id]>0):j.auto)?'checked':'')+'> '+esc(j.name)+' · '+j.pct+'%</label>').join('')+'</div>';
+ if(t&&type==='wplyw')body+=note('Zachowamy historyczne kwoty odkładania. Zmiana kwoty przeliczy je według pierwotnej proporcji; nowo zaznaczone słoiki użyją bieżącej stawki.');
+ if(type==='transfer')body+=note('Przelew między własnymi kontami nie jest przychodem ani wydatkiem. Przelew na kartę kredytową zmniejsza jej zadłużenie.');
+ openModal((t?'Edytuj ':'Dodaj ')+({wplyw:'wpływ',wydatek:'wydatek',transfer:'transfer'}[type]||'operację'),body,async()=>{
+  let n=positive('tAmount'),date=val('tDate'),konto=val('tAccount'),target=type==='transfer'?val('tDest'):null,cat=type==='transfer'?'Transfer między kontami':val('tCat');
+  if(date>today())throw Error('Operacja nie może mieć przyszłej daty.');if(target===konto)throw Error('Wybierz dwa różne konta.');
+  let newTx={...(t||{}),id:t?.id||uid(),typ:type,kwota:n/100,data:date,konto,konto_docelowe:target,kategoria:cat,opis:val('tDesc')};
+  let selected=type==='wplyw'&&konto!==CARD?jarChecks.filter((j,i)=>$('jc'+i).checked).map(j=>j.id):[];
+  let allocation=makeAlloc(newTx,S.jars.filter(j=>!j.archived||selected.includes(j.id)),selected);
+  if(t&&type==='wplyw'&&konto!==CARD){for(let j of selected)if(t.jarAlloc?.[j]>0)allocation[j]=Math.round(t.jarAlloc[j]*n/cents(t.kwota))}
+  if(t&&type==='wydatek'&&konto!==CARD&&cat===t.kategoria&&t.konto!==CARD){allocation=Object.fromEntries(Object.entries(t.jarAlloc||{}).map(([k,v])=>[k,Math.round(v*n/cents(t.kwota))]))}
+  if(type==='wplyw'&&sum(Object.values(allocation))>n)throw Error('Suma odkładania przekracza kwotę wpływu.');
+  newTx.jarAlloc=allocation;newTx.jars_selected=selected;newTx.odloz_podatek=selected.includes('tax');newTx.odloz_towar=selected.includes('stock');
+  await change(s=>{if(t)s.transactions[s.transactions.findIndex(x=>x.id===id)]=newTx;else s.transactions.push(newTx)});toast('Operacja zapisana')
+ });
+ if(type==='wplyw'){$('tAccount').onchange=()=>{$('txJars').hidden=val('tAccount')===CARD};$('tAccount').onchange()}
+}
+async function removeTx(id){let t=S.transactions.find(t=>t.id===id);if(!t)return;if(t.billId){toast('Cofnij tę płatność z zakładki Terminy.');return}if(!confirm('Usunąć operację? Salda i statystyki zostaną przeliczone.'))return;try{await change(s=>{s.transactions=s.transactions.filter(t=>t.id!==id)});toast('Usunięto operację')}catch(e){toast(err(e))}}
+function txRow(t){let typ=t.typ,amt=cents(t.kwota),label=typ==='transfer'?'Transfer':typ==='wplyw'?(t.konto===CARD?'Wpłata na kartę':'Wpływ'):'Wydatek',acct=nameOf(t.konto)+(typ==='transfer'?' → '+nameOf(t.konto_docelowe):'');return '<div class="item"><div><div class="row"><strong>'+esc(t.opis||t.kategoria||label)+'</strong><span class="pill">'+esc(label)+'</span>'+(t.billId?'<span class="pill">Termin</span>':'')+'</div><div class="muted" style="font-size:12px">'+esc(t.data)+' · '+esc(acct)+' · '+esc(t.kategoria||'')+'</div></div><div class="actions"><span class="amount '+(typ==='transfer'?'blue':typ==='wplyw'?'green':'red')+'">'+(typ==='transfer'?'⇄ ':typ==='wplyw'?'+':'−')+money(amt)+'</span>'+btn('Edytuj',action('editTx',t.id))+btn('Usuń',action('removeTx',t.id),'small danger')+'</div></div>'}
+function remainingDebt(b){if(b.debtBase==null)return null;return Math.max(0,b.debtBase-sum(S.transactions.filter(t=>t.billId===b.id&&t.data<=today()).map(t=>cents(t.kwota))))}
+function billRow(o){let {b,m,date,remaining,paid,planned,legacy,payments}=o,over=date<today()&&remaining>0,deb=remainingDebt(b),state=remaining===0?'Opłacone':paid>0?'Częściowo opłacone':over?'Po terminie':date===today()?'Dzisiaj':'Do zapłaty';return '<div class="item"><div><div class="row"><strong>'+esc(b.nazwa)+'</strong><span class="pill '+(remaining===0?'green':over?'red':'amber')+'">'+state+'</span></div><div class="muted" style="font-size:12px">'+esc(date)+' · '+esc(nameOf(b.konto))+(b.kind==='once'?' · jednorazowa':' · miesięczna')+(b.end?' · do '+esc(b.end):'')+'</div><div class="muted" style="font-size:12px">'+(paid?('Zapłacono '+money(paid)+' / '+money(planned)+' · '):'')+(deb!==null?'Pozostały dług '+money(deb)+(b.end?' · ':''):'')+(b.end?'Miesięcy do końca od '+month()+': '+monthsBetween(month(),b.end).length:'')+(legacy?' · oznaczenie ze starej wersji':'')+'</div></div><div class="actions"><span class="amount '+(remaining?'amber':'green')+'">'+money(remaining||planned)+'</span>'+(remaining?btn('Zapłać',action('payBill',b.id,m),'primary small'):'')+(payments.length?btn('Cofnij wpłatę',action('undoBill',b.id,m)):'')+btn('Edytuj',action('editBill',b.id))+'</div></div>'}
+function renderBills(){let os=occurrences(billMonth,true),cur=os.filter(o=>o.m===billMonth),arrears=os.filter(o=>o.m<billMonth&&o.remaining>0),active=S.bills.filter(b=>!b.archived),archived=S.bills.filter(b=>b.archived);return '<div class="row between"><h1>Terminy i zobowiązania</h1>'+btn('+ Dodaj termin','editBill()','primary')+'</div><div class="row" style="margin:12px 0"><label>Miesiąc rozliczenia<input type="month" value="'+billMonth+'" onchange="billMonth=this.value||month();render()"></label></div><div class="grid summary">'+metric('Plan miesiąca',money(sum(cur.map(o=>o.planned))),'blue')+metric('Opłacono',money(sum(cur.map(o=>Math.min(o.planned,o.paid)))),'green')+metric('Pozostało w miesiącu',money(sum(cur.map(o=>o.remaining))),'amber')+metric('Zaległości z poprzednich miesięcy',money(sum(arrears.map(o=>o.remaining))),'red')+'</div><h2>'+esc(billMonth)+'</h2><div class="list">'+(cur.length?cur.map(billRow).join(''):empty('Brak terminów w wybranym miesiącu.'))+'</div>'+(arrears.length?'<h2>Zaległe terminy</h2><div class="list">'+arrears.map(billRow).join('')+'</div>':'')+'<h2>Wszystkie zobowiązania</h2><div class="list">'+(active.length?active.map(b=>'<div class="item"><div><strong>'+esc(b.nazwa)+'</strong><p class="muted" style="font-size:12px">'+(b.kind==='once'?esc(b.date):'Co miesiąc · '+esc(b.start)+(b.end?' – '+esc(b.end):''))+' · '+esc(nameOf(b.konto))+(remainingDebt(b)!==null?' · dług '+money(remainingDebt(b)):'')+'</p></div><div class="actions"><b>'+money(cents(b.kwota))+'</b>'+btn('Edytuj',action('editBill',b.id))+btn('Archiwizuj',action('archiveBill',b.id),'small danger')+'</div></div>').join(''):empty('Brak zobowiązań.'))+'</div>'+(archived.length?'<h2>Archiwum</h2><div class="list">'+archived.map(b=>'<div class="item"><div>'+esc(b.nazwa)+'</div>'+btn('Przywróć',action('archiveBill',b.id))+'</div>').join('')+'</div>':'')+'<p class="muted" style="font-size:13px;margin-top:12px">Opłacenie terminu tworzy jedną transakcję powiązaną z konkretnym miesiącem. Cofnięcie usuwa tę transakcję i przywraca zobowiązanie. Oznaczenia przeniesione ze starej wersji nie mają pewnego powiązania z transakcją, dlatego nie cofamy ich automatycznie.</p>'}
+function editBill(id){let b=S.bills.find(x=>x.id===id),kind=b?.kind||'monthly';let body=field('Nazwa','bName','required maxlength="100"',b?.nazwa||'',true)+selectField('Rodzaj','bKind',options([['monthly','Co miesiąc'],['once','Jednorazowy']],kind))+selectField('Konto','bAccount',accountsOpts(b?.konto||S.accounts.find(x=>!x.archived)?.id,false))+fieldMoney('Kwota raty / opłaty','bAmount',b?String(b.kwota):'','0.01')+field('Pozostały dług (opcjonalnie)','bDebt','type="number" step="0.01" min="0"',b&&remainingDebt(b)!==null?num(remainingDebt(b)):'')+'<div id="monthlyFields" class="span fields">'+field('Dzień miesiąca','bDay','type="number" min="1" max="31" required',b?.dzien_miesiaca||15)+field('Od miesiąca','bStart','type="month" required',b?.start||month())+field('Ostatni miesiąc (opcjonalnie)','bEnd','type="month"',b?.end||'',true)+'</div><div id="onceFields" class="span">'+field('Data płatności','bDate','type="date" required',b?.date||today())+'</div>'+note('Kwotę pozostałego długu wpisz z aktualnego rozliczenia wierzyciela. Program odejmie od niej kolejne zarejestrowane wpłaty (bez rozliczania kapitału i odsetek). Edycja kwoty raty zmienia niezakończone i historyczne plany; wcześniejsze wpłaty zachowują własne kwoty.');
+ openModal(b?'Edytuj zobowiązanie':'Nowe zobowiązanie',body,async()=>{let kind=val('bKind'),start=val('bStart'),end=val('bEnd'),name=val('bName'),date=val('bDate'),n=positive('bAmount'),debt=val('bDebt')===''?null:amount('bDebt');if(!name)throw Error('Podaj nazwę.');if(kind==='monthly'&&end&&end<start)throw Error('Miesiąc końcowy jest przed początkowym.');if(b&&kind!==b.kind&&S.transactions.some(t=>t.billId===b.id))throw Error('Nie zmieniaj rodzaju zobowiązania z zapisanymi wpłatami. Utwórz nowy termin.');
+ let prevPaid=b?sum(S.transactions.filter(t=>t.billId===b.id&&t.data<=today()).map(t=>cents(t.kwota))):0;
+ let obj={...(b||{}),id:b?.id||uid(),nazwa:name,kwota:n/100,konto:val('bAccount'),kind,dzien_miesiaca:Number(val('bDay'))||1,start,end,date,archived:b?.archived||false,debtBase:debt===null?null:debt+prevPaid};
+ await change(s=>{if(b)s.bills[s.bills.findIndex(x=>x.id===id)]=obj;else s.bills.push(obj)})
+ });let toggle=()=>{let monthly=val('bKind')==='monthly';$('monthlyFields').hidden=!monthly;$('monthlyFields').querySelectorAll('input').forEach(x=>x.disabled=!monthly);$('onceFields').hidden=monthly;$('bDate').disabled=monthly};$('bKind').onchange=toggle;toggle()}
+function payBill(id,m){let b=S.bills.find(b=>b.id===id),o=billState(b,m);if(!o.date||o.remaining<=0)return;openModal('Zapłać · '+b.nazwa,fieldMoney('Kwota płatności','pAmount',num(o.remaining),'0.01')+field('Data zapłaty','pDate','type="date" required max="'+today()+'"',today())+selectField('Z konta','pAccount',accountsOpts(b.konto,false),true)+note('Rozliczany miesiąc: '+m+'. Opłata utworzy jeden wydatek. Możesz wpłacić część raty; dodatkowa nadpłata też zmniejszy ręcznie wpisany dług.'),async()=>{let amt=positive('pAmount'),date=val('pDate'),account=val('pAccount');if(date>today())throw Error('Data płatności nie może być przyszła.');let t={id:uid(),typ:'wydatek',kwota:amt/100,data:date,konto:account,konto_docelowe:null,kategoria:'Raty / Kredyty',opis:'Opłata: '+b.nazwa+' ('+m+')',billId:b.id,billMonth:m};t.jarAlloc=makeAlloc(t,S.jars.filter(j=>!j.archived),[]);await change(s=>s.transactions.push(t));toast('Płatność zapisana')})}
+function undoBill(id,m){let b=S.bills.find(b=>b.id===id),list=paidTx(b,m);if(!list.length)return;openModal('Cofnij płatność',selectField('Wybierz zapis do cofnięcia','undoId',options(list.map(t=>[t.id,t.data+' · '+money(cents(t.kwota))+' · '+nameOf(t.konto)]),list[0].id),true)+note('Wybrany wydatek zostanie usunięty z historii, a saldo i stan zobowiązania przeliczą się.'),async()=>{let t=val('undoId');await change(s=>{s.transactions=s.transactions.filter(x=>x.id!==t)});toast('Płatność cofnięta')},'Cofnij płatność')}
+async function archiveBill(id){let b=S.bills.find(b=>b.id===id);if(!b.archived&&!confirm('Archiwizować zobowiązanie? Nie będzie już planowane na kolejne miesiące ani uwzględniane w rezerwach. Wpłaty pozostaną w historii.'))return;try{await change(s=>{s.bills.find(x=>x.id===id).archived=!b.archived})}catch(e){toast(err(e))}}
+function applyPreset(p,repaint=true){let now=new Date(),start=new Date(now),m=month();preset=p;switch(p){case'day':filter.from=filter.to=today();break;case'week':start.setDate(now.getDate()-(now.getDay()+6)%7);filter.from=iso(start);filter.to=today();break;case'month':filter.from=m+'-01';filter.to=today();break;case'all':filter.from=filter.to='';break}txPage=0;if(repaint)render()}
+function updateFilter(k,v){filter[k]=v;txPage=0;if(k==='from'||k==='to')preset='custom';render()}
+function chart(tx){let groups=new Map(),min=filter.from||tx.at(-1)?.data||today(),max=filter.to||tx[0]?.data||today(),days=Math.round((new Date(max+'T12:00:00')-new Date(min+'T12:00:00'))/86400000),mode=preset==='all'||days>100?'month':preset==='month'||days>21?'week':'day';
+ for(let t of tx){let key=t.data;if(mode==='month')key=t.data.slice(0,7);else if(mode==='week'){let d=new Date(t.data+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);key=iso(d)}let f=flow(t),g=groups.get(key)||{income:0,expense:0};g.income+=f.income;g.expense+=f.expense;groups.set(key,g)}
+ // Fill empty days/weeks/months for the selected period, bounded to prevent an excessive chart.
+ if(min<=max){if(mode==='month'){for(let m of monthsBetween(min.slice(0,7),max.slice(0,7)).slice(-120))if(!groups.has(m))groups.set(m,{income:0,expense:0})}else{let d=new Date(min+'T12:00:00');if(mode==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);for(let n=0;iso(d)<=max&&n<110;n++,d.setDate(d.getDate()+(mode==='week'?7:1)))if(!groups.has(iso(d)))groups.set(iso(d),{income:0,expense:0})}}
+ let rows=[...groups].sort(([a],[b])=>a.localeCompare(b)),peak=Math.max(1,...rows.flatMap(([,g])=>[g.income,g.expense]));let label=k=>mode==='month'?k:mode==='week'?k.slice(5)+' → '+(()=>{let d=new Date(k+'T12:00:00');d.setDate(d.getDate()+6);return iso(d).slice(5)})():k.slice(5);
+ return '<div class="panel"><div class="row between"><h3>Wpływy i wydatki · '+(mode==='month'?'miesiące':mode==='week'?'tygodnie':'dni')+'</h3><span><span class="green">● Wpływy</span> <span class="red">● Wydatki</span></span></div><div class="chart" style="margin-top:14px">'+rows.map(([k,g])=>'<div class="chartrow"><span class="muted">'+esc(label(k))+'</span><div class="bars"><div class="bar"><i style="width:'+100*g.income/peak+'%"></i><span>'+money(g.income)+'</span></div><div class="bar exp"><i style="width:'+100*g.expense/peak+'%"></i><span>'+money(g.expense)+'</span></div></div></div>').join('')+'</div></div>'}
+function renderHistory(){let tx=filtered(),t=totals(tx),n=t.income-t.expense;return '<h1>Historia i statystyki</h1><div class="toolbar">'+[['day','Dzień'],['week','Tydzień'],['month','Miesiąc'],['all','Całość']].map(([id,l])=>btn(l,action('applyPreset',id),preset===id?'primary':'')).join('')+'</div><div class="filter">'+
+ '<label>Od<input type="date" value="'+esc(filter.from)+'" onchange="updateFilter(\'from\',this.value)"></label><label>Do<input type="date" value="'+esc(filter.to)+'" onchange="updateFilter(\'to\',this.value)"></label><label>Konto<select onchange="updateFilter(\'account\',this.value)">'+accountsOpts(filter.account,true,true)+'</select></label><label>Typ<select onchange="updateFilter(\'type\',this.value)">'+options([['ALL','Wszystkie'],['wplyw','Wpływy'],['wydatek','Wydatki'],['transfer','Transfery']],filter.type)+'</select></label><label>Kategoria<select onchange="updateFilter(\'cat\',this.value)">'+categoriesOpts(filter.cat,true)+'</select></label><label>Szukaj opisu<input type="search" value="'+esc(filter.q)+'" placeholder="Szukaj..." onchange="updateFilter(\'q\',this.value)"></label></div>'+
+ '<div class="grid summary">'+metric('Wpływy',money(t.income),'green')+metric('Wydatki',money(t.expense),'red')+metric('Bilans przepływów',money(n),color(n))+metric('Operacje',String(tx.length))+'</div>'+chart(tx)+'<h2>Operacje</h2><div class="list">'+(tx.length?tx.slice(txPage*40,txPage*40+40).map(txRow).join(''):empty('Brak operacji dla wybranych filtrów.'))+'</div><div class="row between" style="margin:14px 0">'+(txPage?btn('← Poprzednia','txPage--;render()'):'<span></span>')+'<span class="muted">Strona '+(txPage+1)+' z '+Math.max(1,Math.ceil(tx.length/40))+'</span>'+(tx.length>(txPage+1)*40?btn('Następna →','txPage++;render()'):'<span></span>')+'</div><p class="muted" style="font-size:13px">Transfery i ręczne korekty sald nie są przychodem ani wydatkiem. Zakupy kartą są wydatkiem, późniejsza spłata karty nie jest drugim wydatkiem. Bilans przepływów nie jest wynikiem podatkowym.</p>'}
+function renderMore(){let js=S.jars.filter(j=>!j.archived),arch=S.jars.filter(j=>j.archived);return '<div class="row between"><h1>Słoiki i ustawienia</h1>'+btn('+ Dodaj słoik','editJar()','primary')+'</div><p class="muted" style="margin:10px 0">Wirtualne przeznaczenie środków, bez przelewania między bankami.</p><div class="grid">'+(js.length?js.map(jarCard).join(''):empty('Brak aktywnych słoików.'))+'</div>'+(arch.length?'<h2>Archiwum słoików</h2><div class="list">'+arch.map(j=>'<div class="item"><div>'+esc(j.name)+' · '+money(jarBalance(j))+'</div>'+btn('Przywróć',action('editJar',j.id))+'</div>').join('')+'</div>':'')+
+ '<h2>Kategorie operacji</h2><div class="panel"><div class="row between"><span class="muted">Edytuj nazwy i archiwizuj bez utraty historii.</span>'+btn('+ Kategoria','editCategory()')+'</div><div class="list" style="margin-top:10px">'+S.categories.map(c=>'<div class="row between"><span>'+esc(c.name)+(c.archived?' <span class="pill">Archiwum</span>':'')+'</span>'+btn('Edytuj',action('editCategory',c.name))+'</div>').join('')+'</div></div><h2>Kopia danych</h2><div class="panel"><p class="muted">Pobierz plik JSON zawierający historię, konta, saldo, rezerwy, zobowiązania i ustawienia. Przechowuj go bezpiecznie.</p><div class="row" style="margin-top:12px">'+btn('Pobierz kopię JSON','backup()','primary')+'</div><p class="muted" style="font-size:12px;margin-top:8px">Zapis chmurowy jest automatyczny. Przywracanie pełnej kopii wymaga osobnego sprawdzenia, aby nie nadpisać bieżących operacji.</p></div>'+(S.migration?'<p class="muted" style="font-size:12px;margin-top:12px">Migracja: '+esc(S.migration.date)+' · historyczne odkładanie do słoików oszacowane według ustawień dostępnych w momencie importu.</p>':'')}
+function jarCard(j){let b=jarBalance(j),p=j.target?Math.min(100,Math.max(0,b/j.target*100)):0;return '<div class="panel"><div class="row between"><h3>'+esc(j.name)+'</h3>'+btn('Edytuj',action('editJar',j.id))+'</div><div class="value '+color(b)+'">'+money(b)+'</div><div class="muted" style="font-size:12px">'+esc(j.desc||'')+' · '+j.pct+'% '+(j.auto?'automatycznie zaznaczane':'wybór przy wpływie')+'</div>'+(j.target?'<div class="progress"><i style="width:'+p+'%"></i></div>'+line('Cel',money(j.target)):'')+(b<0?'<p class="amber" style="font-size:12px">Wydatki przekroczyły odłożoną kwotę.</p>':'')+'<div class="row" style="margin-top:12px">'+btn('+ Odłóż',action('adjustJar',j.id,'add'),'small primary')+btn('− Wypłać',action('adjustJar',j.id,'take'))+btn('Ustaw stan',action('adjustJar',j.id,'set'))+'</div></div>'}
+function editJar(id){let j=S.jars.find(x=>x.id===id);openModal(j?'Edytuj słoik':'Nowy słoik',field('Nazwa','jName','required maxlength="80"',j?.name||'',true)+field('Procent wpływu','jPct','type="number" min="0" max="100" step="0.1" required',j?.pct??0)+fieldMoney('Cel (0 = brak)','jTarget',num(j?.target||0))+selectField('Automatyczne pomniejszanie przy kategorii','jCat',options([['','Brak'],...S.categories.map(c=>[c.name,c.name])],j?.deductCategory||''),true)+field('Opis','jDesc','maxlength="160"',j?.desc||'',true)+'<label class="check span"><input type="checkbox" id="jAuto" '+(j?.auto?'checked':'')+'> Domyślnie zaznaczaj przy nowym wpływie</label>'+(j?'<label class="check span"><input type="checkbox" id="jArch" '+(j.archived?'checked':'')+'> Archiwizuj słoik</label>':'')+note('Nowy procent dotyczy przyszłych operacji. Historyczne odkładanie nie zmieni się.'),async()=>{let name=val('jName'),pct=Number(val('jPct')),target=amount('jTarget'),cat=val('jCat'),auto=$('jAuto').checked;if(!name||pct<0||pct>100||target<0)throw Error('Sprawdź dane słoika.');if(cat&&S.jars.some(x=>x.id!==id&&!x.archived&&x.deductCategory===cat))throw Error('Ta kategoria pomniejsza już inny słoik.');let obj={...(j||{}),id:j?.id||uid(),name,pct,target,deductCategory:cat,desc:val('jDesc'),auto,archived:j?$('jArch').checked:false,manual:j?.manual||0};await change(s=>{if(j)s.jars[s.jars.findIndex(x=>x.id===id)]=obj;else s.jars.push(obj)})})}
+function adjustJar(id,mode){let j=S.jars.find(x=>x.id===id),b=jarBalance(j);openModal((mode==='set'?'Ustaw stan':mode==='add'?'Odłóż':'Wypłać')+' · '+j.name,fieldMoney('Kwota','ja',mode==='set'?num(b):'',mode==='set'?null:'0.01')+field('Notatka','jaDesc','maxlength="160"','',true)+note('To tylko wirtualna rezerwa. Nie zmieniamy salda bankowego ani statystyk.'),async()=>{let v=mode==='set'?amount('ja'):positive('ja'),delta=mode==='set'?v-b:mode==='add'?v:-v;if(mode==='take'&&v>b)throw Error('Wypłata przekracza stan słoika.');await change(s=>{s.jars.find(x=>x.id===id).manual+=delta;s.jarLog??=[];s.jarLog.push({id:uid(),jarId:id,date:today(),delta,opis:val('jaDesc')})})})}
+function editCategory(old){let c=S.categories.find(x=>x.name===old);openModal(c?'Edytuj kategorię':'Nowa kategoria',field('Nazwa','catName','required maxlength="80"',c?.name||'',true)+(c?'<label class="check span"><input type="checkbox" id="catArch" '+(c.archived?'checked':'')+'> Archiwizuj kategorię</label>':'')+note('Zmiana nazwy aktualizuje również etykiety wcześniejszych wpisów, nie zmieniając ich kwot.'),async()=>{let name=val('catName');if(!name||name==='Transfer między kontami'||S.categories.some(x=>x.name!==old&&x.name.toLowerCase()===name.toLowerCase()))throw Error('Nazwa jest już zajęta.');await change(s=>{if(c){let item=s.categories.find(x=>x.name===old);item.name=name;item.archived=$('catArch').checked;s.transactions.forEach(t=>{if(t.kategoria===old)t.kategoria=name});s.jars.forEach(j=>{if(j.deductCategory===old)j.deductCategory=name})}else s.categories.push({name,archived:false})})})}
+function backup(){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({app:'Restart Finanse 2.0',exportedAt:new Date().toISOString(),revision:rev,state:S},null,2)],{type:'application/json'}));a.href=url;a.download='restart-finanse-kopia-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+</script>
+</body></html>
